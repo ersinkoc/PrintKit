@@ -11,7 +11,8 @@ import { ReactGuide } from './pages/docs/ReactGuide'
 import { APIReference } from './pages/docs/APIReference'
 import { Examples } from './pages/Examples'
 
-const basename = import.meta.env.PROD ? '/printkit' : ''
+// Custom domain uses root path, no basename needed
+const basename = ''
 
 function App() {
   return (
