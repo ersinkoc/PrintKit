@@ -1,0 +1,51 @@
+# Source files
+src/
+tests/
+docs/
+website/
+examples/
+
+# GitHub
+.github/
+
+# Config files
+tsconfig.json
+tsup.config.ts
+vitest.config.ts
+eslint.config.js
+.eslintrc*
+.prettierrc*
+.editorconfig
+
+# Documentation (README and LICENSE are kept)
+CONTRIBUTING.md
+CHANGELOG.md
+
+# IDE
+.vscode/
+.idea/
+
+# Test & Coverage
+coverage/
+.nyc_output/
+
+# Development
+*.log
+.DS_Store
+Thumbs.db
+.env*
+*.tmp
+*.tsbuildinfo
+.cache/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Package manager
+yarn.lock
+pnpm-lock.yaml
+
+# Build artifacts
+*.tgz
