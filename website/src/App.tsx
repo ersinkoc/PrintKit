@@ -9,14 +9,12 @@ import { PageLayout } from './pages/docs/PageLayout'
 import { Styling } from './pages/docs/Styling'
 import { ReactGuide } from './pages/docs/ReactGuide'
 import { APIReference } from './pages/docs/APIReference'
+import { Changelog } from './pages/docs/Changelog'
 import { Examples } from './pages/Examples'
-
-// Custom domain uses root path, no basename needed
-const basename = ''
 
 function App() {
   return (
-    <Router basename={basename}>
+    <Router>
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
@@ -29,6 +27,7 @@ function App() {
             <Route path="styling" element={<Styling />} />
             <Route path="react" element={<ReactGuide />} />
             <Route path="api" element={<APIReference />} />
+            <Route path="changelog" element={<Changelog />} />
           </Route>
           <Route path="examples" element={<Examples />} />
         </Route>
