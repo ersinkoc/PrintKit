@@ -30,6 +30,8 @@ export function waitForIframeLoad(
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const timeoutId = setTimeout(() => {
+      iframe.onload = null
+      iframe.onerror = null
       reject(createPrintError('IFRAME_LOAD_FAILED', 'Load timeout'))
     }, timeout)
 
@@ -88,6 +90,7 @@ export function destroyIframe(iframe: HTMLIFrameElement | null): void {
  */
 export function printIframe(iframe: HTMLIFrameElement): Promise<void> {
   return new Promise((resolve, reject) => {
+    let fallbackTimer: ReturnType<typeof setTimeout> | undefined
     try {
       const contentWindow = iframe.contentWindow
       if (!contentWindow) {
@@ -101,21 +104,23 @@ export function printIframe(iframe: HTMLIFrameElement): Promise<void> {
       // Set up print event handlers
       const handleAfterPrint = () => {
         contentWindow.removeEventListener('afterprint', handleAfterPrint)
+        clearTimeout(fallbackTimer)
         resolve()
       }
 
       contentWindow.addEventListener('afterprint', handleAfterPrint)
 
-      // Trigger print
-      contentWindow.print()
-
       // Fallback: resolve after a delay if afterprint doesn't fire
       // This happens in some browsers
-      setTimeout(() => {
+      fallbackTimer = setTimeout(() => {
         contentWindow.removeEventListener('afterprint', handleAfterPrint)
         resolve()
       }, 1000)
+
+      // Trigger print
+      contentWindow.print()
     } catch (error) {
+      clearTimeout(fallbackTimer)
       reject(
         createPrintError(
           'IFRAME_LOAD_FAILED',
@@ -130,13 +135,28 @@ export function printIframe(iframe: HTMLIFrameElement): Promise<void> {
  * Creates an iframe with content and returns it ready for printing
  */
 export async function createPrintableIframe(
-  content: string
+  content: string,
+  timeout?: number
 ): Promise<HTMLIFrameElement> {
   const iframe = createPrintIframe()
   document.body.appendChild(iframe)
 
-  writeToIframe(iframe, content)
-  await waitForIframeLoad(iframe)
+  try {
+    // Listen for load before writing: some browsers fire it as soon as the
+    // written document finishes parsing.
+    const loaded = waitForIframeLoad(iframe, timeout)
+    try {
+      writeToIframe(iframe, content)
+    } catch (error) {
+      loaded.catch(() => undefined)
+      throw error
+    }
+    await loaded
+  } catch (error) {
+    // Do not leave a hidden iframe behind when the document cannot be loaded
+    destroyIframe(iframe)
+    throw error
+  }
 
   return iframe
 }

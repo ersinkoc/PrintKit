@@ -20,14 +20,15 @@ export interface NormalizedMargins {
  * Normalizes margin options to a complete MarginOptions object
  */
 export function normalizeMargins(
-  margin?: number | MarginOptions
+  margin?: number | string | MarginOptions
 ): NormalizedMargins {
   if (margin === undefined) {
     const value = normalizeUnit(DEFAULT_MARGIN)
     return { top: value, right: value, bottom: value, left: value }
   }
 
-  if (typeof margin === 'number') {
+  // A single value ('15mm', '1in', 12) applies to all four sides
+  if (typeof margin === 'number' || typeof margin === 'string') {
     const value = normalizeUnit(margin)
     return { top: value, right: value, bottom: value, left: value }
   }
@@ -43,7 +44,7 @@ export function normalizeMargins(
 /**
  * Builds CSS for @page margins
  */
-export function buildMarginCSS(margin?: number | MarginOptions): string {
+export function buildMarginCSS(margin?: number | string | MarginOptions): string {
   const margins = normalizeMargins(margin)
 
   return `
@@ -56,7 +57,7 @@ export function buildMarginCSS(margin?: number | MarginOptions): string {
 /**
  * Builds inline CSS for body margins
  */
-export function buildBodyMarginCSS(margin?: number | MarginOptions): string {
+export function buildBodyMarginCSS(margin?: number | string | MarginOptions): string {
   const margins = normalizeMargins(margin)
 
   return `
@@ -72,7 +73,7 @@ export function buildBodyMarginCSS(margin?: number | MarginOptions): string {
  * Gets margin values as pixels (for preview)
  */
 export function getMarginsInPixels(
-  margin?: number | MarginOptions,
+  margin?: number | string | MarginOptions,
   dpi = 96
 ): { top: number; right: number; bottom: number; left: number } {
   const margins = normalizeMargins(margin)

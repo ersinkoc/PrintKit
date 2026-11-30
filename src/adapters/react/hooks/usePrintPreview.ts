@@ -84,20 +84,19 @@ export function usePrintPreview(
   const [zoom, setZoomState] = useState(100)
   const previewRef = useRef<IPrintPreview | null>(null)
 
-  // Merge context options with provided options
-  const mergedOptions: PreviewOptions = {
-    ...context?.defaultOptions,
-    ...options,
-  }
+  // Latest context + hook options, read when the preview is opened
+  const optionsRef = useRef<PreviewOptions>({})
+  optionsRef.current = { ...context?.defaultOptions, ...options }
 
   // Create preview when needed
   const createPreviewInstance = useCallback(() => {
     if (!ref.current) return null
-    
+
     if (previewRef.current) {
       previewRef.current.destroy()
     }
 
+    const mergedOptions = optionsRef.current
     const preview = createPrintPreview(ref.current, {
       ...mergedOptions,
       onClose: () => {
@@ -108,7 +107,7 @@ export function usePrintPreview(
 
     previewRef.current = preview
     return preview
-  }, [ref, mergedOptions])
+  }, [ref])
 
   // Cleanup on unmount
   useEffect(() => {

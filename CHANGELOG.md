@@ -5,6 +5,99 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-30
+
+### Fixed
+
+- **PDF export produced blank pages.** `createPDFExporter()` (and `usePDF`,
+  `PrintPreview.download()`) rendered an empty white canvas instead of the
+  element. The element is now laid out at the printable page width, captured
+  with its computed styles and rasterized, and content taller than one page is
+  split across several PDF pages (previously always one page).
+- `PrintPreview.download()` / the preview toolbar's "Download" button opened the
+  print dialog and logged to the console instead of downloading a PDF.
+- PDF metadata with non-ASCII text (e.g. `"Fatura — 日本語"`) was written as
+  truncated bytes; it is now stored as UTF-16 and shows correctly in PDF
+  viewers. `metadata.creator` was ignored and is now written. `onProgress` was
+  never called and now reports 0–100.
+- **Script injection into the print frame (same origin as your page):**
+  - the `title` option was inserted into `<title>` unescaped;
+  - the `{title}` header/footer placeholder was inserted as HTML;
+  - `printImage()` inserted the image URL and its alt text (`title`) unescaped;
+  - table `cellStyles`/`headerStyles`/`tableStyles`, `styles` and
+    `styleSheets` could break out of their attribute or `<style>` element;
+  - `sanitizeHTML()` (used by `printHTML()`/`printURL()`) was regex based and
+    let through unquoted handlers (`<img src=x onerror=...>`),
+    `<svg/onload=...>`, `</script >`, `<iframe srcdoc>`, `<object>`, `<base>`,
+    `<meta http-equiv=refresh>` and more. It is now DOM based, and it no longer
+    rewrites ordinary text (it used to delete words such as `condition="…"`
+    and the text `javascript:`). Outside a browser it HTML-escapes its input.
+- `PDFExporter.downloadHTML()` inserted the HTML into the live page with
+  `innerHTML`, so inline event handlers in it ran on your page; the HTML is now
+  sanitized first.
+- Printing a complete HTML document (`printHTML()` with `<html>`, `printURL()`)
+  dropped its `<link rel="stylesheet">` tags (they were put inside a `<style>`
+  element as text); they are now loaded, resolved against the fetched URL.
+- Printed form controls showed their initial values instead of what the user
+  typed, checked or selected. Password and file input values are never copied
+  into the print document.
+- `<canvas>` elements (e.g. charts) printed blank; they are now printed as images.
+- Printing an element containing an off-screen `loading="lazy"` image never
+  finished (it waited forever for the image). Image waits are now capped at 10
+  seconds, and lazy images are loaded eagerly in the print copy.
+- Waiting for images overwrote the page's own `img.onload`/`onerror` handlers.
+- `<script>` elements and inline handlers inside a printed element ran again in
+  the print frame; they are now removed from the print copy.
+- The hidden print iframe was left in the page when its document could not be
+  written or did not load in time.
+- `onError` was called twice when `printURL()` failed while printing, and was not
+  called when `onBeforePrint` threw. The preview toolbar's Print/Download buttons
+  left unhandled promise rejections on failure (errors now go to `onError`).
+- `usePrint` re-applied its options on every render, so `styles` and
+  `styleSheets` were duplicated once per render; `PrintButton` applied its
+  `options` twice.
+- `PrintError` thrown by the React hooks was a different class from the one
+  exported by `@oxog/printkit` (each entry bundled its own copy of the core), so
+  `isPrintError()` / `instanceof PrintError` returned false for them.
+- `margin: '20mm'` (a single CSS length string, as the README shows) was
+  ignored and the default 10mm margin used.
+- `printJSON()` with a function or symbol failed with a `TypeError` instead of a
+  `PrintError`; passing a non-element (e.g. a component ref object) to `print()`
+  failed with a `TypeError` instead of `ELEMENT_NOT_FOUND`.
+- Calling `queue.printAll()` while it was already running printed two jobs at
+  the same time.
+- The README React example passed a `Printable` ref object (not an element) to
+  `print()`/`download()` and did not type-check; the queue example used a
+  `concurrency` option that does not exist. Both are corrected.
+
+### Added
+
+- Print queue retries: `queue.add({ ..., retries: n })` retries a failed job
+  automatically, and `queue.retry(jobId)` puts a failed job back in the queue
+  (the README already advertised "retry"). Jobs record `attempts`.
+- `PrintError` and `isPrintError` are also exported from `@oxog/printkit/react`.
+- `margin` accepts a single CSS length string for all sides.
+- Option types accept explicit `undefined` (for `exactOptionalPropertyTypes`).
+- `"./package.json"` is exported.
+
+### Changed
+
+- The main and React entry points now share code chunks instead of each
+  bundling the core (`dist/chunk-*.js`). The main entry grows to about 46 KB
+  minified (14 KB gzipped) because of the PDF renderer; the README no longer
+  claims "< 40 KB".
+- `usePDF` functions keep the same identity across renders, and calling one
+  after the component unmounted rejects instead of resolving silently.
+- `usePrint` merges provider, hook and call options (`styles`/`styleSheets`
+  are concatenated once each) at call time, so the latest options are used.
+- `printHTML()`/`printURL()` now strip `<iframe>`, `<object>`, `<embed>`,
+  `<meta>`, `<base>` and non-image `data:` URLs from untrusted HTML, and
+  `printImage()` rejects `javascript:`/non-image `data:` sources.
+- Release tooling: ESLint now runs (it was not installed), tests and test files
+  are type-checked, coverage thresholds were raised, CI runs on Node 18–24, the
+  packed archive is verified with `npm run test:package`, and publishing is a
+  manual GitHub Actions workflow.
+
 ## [1.0.0] - 2024-12-29
 
 ### Added

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { isPrintSupported, isPDFSupported, isBrowser, isPageRuleSupported } from '../../../src/utils/detect'
 
 describe('detect utilities', () => {

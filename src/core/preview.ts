@@ -6,7 +6,8 @@ import type {
   ToolbarOptions,
 } from '../types'
 import { resolveTargetOrThrow, getElementsHTML, cloneElement } from '../utils/dom'
-import { buildPrintDocument, buildPrintHTML, printContent } from '../print/element'
+import { buildPrintDocument, buildPrintHTML, printContent, reportError } from '../print/element'
+import { createPDFExporter } from './pdf-exporter'
 import { getPagePixelDimensions } from '../layout/page-size'
 import { getMarginsInPixels } from '../layout/margins'
 import { DEFAULT_OPTIONS } from './config'
@@ -14,7 +15,25 @@ import { DEFAULT_OPTIONS } from './config'
 /**
  * Default modal options
  */
-const DEFAULT_MODAL_OPTIONS: Required<ModalOptions> = {
+type Defined<T> = { [K in keyof T]-?: Exclude<T[K], undefined> }
+
+/**
+ * Applies overrides on top of defaults, ignoring overrides that are undefined.
+ */
+function withDefaults<T extends object>(defaults: Defined<T>, overrides?: T): Defined<T> {
+  const result = { ...defaults }
+  if (overrides) {
+    for (const key of Object.keys(overrides) as Array<keyof T>) {
+      const value = overrides[key]
+      if (value !== undefined) {
+        result[key] = value as Defined<T>[keyof T]
+      }
+    }
+  }
+  return result
+}
+
+const DEFAULT_MODAL_OPTIONS: Defined<ModalOptions> = {
   width: '90%',
   height: '85%',
   showToolbar: true,
@@ -26,7 +45,7 @@ const DEFAULT_MODAL_OPTIONS: Required<ModalOptions> = {
 /**
  * Default toolbar options
  */
-const DEFAULT_TOOLBAR_OPTIONS: Required<ToolbarOptions> = {
+const DEFAULT_TOOLBAR_OPTIONS: Defined<ToolbarOptions> = {
   print: true,
   download: true,
   zoom: true,
@@ -48,8 +67,8 @@ const ZOOM_STEP = 25
 class PrintPreviewImpl implements PrintPreview {
   private target: PrintTarget
   private options: PreviewOptions
-  private modalOptions: Required<ModalOptions>
-  private toolbarOptions: Required<ToolbarOptions>
+  private modalOptions: Defined<ModalOptions>
+  private toolbarOptions: Defined<ToolbarOptions>
 
   private modal: HTMLDivElement | null = null
   private contentContainer: HTMLDivElement | null = null
@@ -63,8 +82,8 @@ class PrintPreviewImpl implements PrintPreview {
   constructor(target: PrintTarget, options?: PreviewOptions) {
     this.target = target
     this.options = { ...DEFAULT_OPTIONS, ...options }
-    this.modalOptions = { ...DEFAULT_MODAL_OPTIONS, ...options?.modal }
-    this.toolbarOptions = { ...DEFAULT_TOOLBAR_OPTIONS, ...options?.toolbar }
+    this.modalOptions = withDefaults(DEFAULT_MODAL_OPTIONS, options?.modal)
+    this.toolbarOptions = withDefaults(DEFAULT_TOOLBAR_OPTIONS, options?.toolbar)
     this.zoomLevel = this.modalOptions.zoom
 
     this.boundHandleKeydown = this.handleKeydown.bind(this)
@@ -102,12 +121,17 @@ class PrintPreviewImpl implements PrintPreview {
    * Prints the content
    */
   async print(): Promise<void> {
-    const elements = resolveTargetOrThrow(this.target)
-    const content = getElementsHTML(elements)
-    const doc = buildPrintDocument(content, this.options)
-    const html = buildPrintHTML(doc, this.options)
-    
-    await printContent(html, this.options)
+    try {
+      const elements = resolveTargetOrThrow(this.target)
+      const content = getElementsHTML(elements)
+      const doc = buildPrintDocument(content, this.options)
+      const html = buildPrintHTML(doc, this.options)
+
+      await printContent(html, this.options)
+    } catch (error) {
+      reportError(error, this.options)
+      throw error
+    }
 
     if (this.options.onPrint) {
       this.options.onPrint()
@@ -115,13 +139,15 @@ class PrintPreviewImpl implements PrintPreview {
   }
 
   /**
-   * Downloads as PDF (placeholder - actual PDF implementation is in pdf-exporter)
+   * Downloads the previewed content as a PDF file
    */
   async download(filename = 'document.pdf'): Promise<void> {
-    // This is a basic implementation that triggers print to PDF
-    // The full PDF export is handled by PDFExporter
-    console.log(`Download requested: ${filename}`)
-    await this.print()
+    try {
+      await createPDFExporter().download(this.target, filename, this.options)
+    } catch (error) {
+      reportError(error, this.options)
+      throw error
+    }
 
     if (this.options.onDownload) {
       this.options.onDownload()
@@ -347,12 +373,16 @@ class PrintPreviewImpl implements PrintPreview {
 
     // Action buttons
     if (this.toolbarOptions.print) {
-      const printBtn = this.createButton('Print', () => this.print(), true)
+      // Failures are reported through options.onError; the toolbar must not
+      // leave an unhandled promise rejection behind.
+      const printBtn = this.createButton('Print', () => this.print().catch(() => undefined), true)
       rightGroup.appendChild(printBtn)
     }
 
     if (this.toolbarOptions.download) {
-      const downloadBtn = this.createButton('Download', () => this.download())
+      const downloadBtn = this.createButton('Download', () =>
+        this.download().catch(() => undefined)
+      )
       rightGroup.appendChild(downloadBtn)
     }
 
@@ -371,7 +401,7 @@ class PrintPreviewImpl implements PrintPreview {
 
   private createButton(
     text: string,
-    onClick: () => void,
+    onClick: () => unknown,
     primary = false
   ): HTMLButtonElement {
     const button = document.createElement('button')

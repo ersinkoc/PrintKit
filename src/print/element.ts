@@ -1,4 +1,4 @@
-import type { PrintOptions, PrintDocument, Dimensions } from '../types'
+import type { PrintOptions, PrintDocument, Dimensions, PageSize, Orientation } from '../types'
 import { resolveTargetOrThrow, getElementsHTML, waitForImages } from '../utils/dom'
 import { createPrintableIframe, printIframe, destroyIframe } from '../utils/iframe'
 import { buildPageCSS, getPageDimensions } from '../layout/page-size'
@@ -14,17 +14,36 @@ import {
 import { buildStyleTag, buildLinkTags, combineStyles } from '../styles/inject'
 import { buildCopiedStylesHTML } from '../styles/copy'
 import { getAllDefaultStyles } from '../styles/default'
-import type { PrintTarget } from '../types'
+import { escapeHTML } from '../utils/escape'
+import type { PrintTarget, PrintError } from '../types'
+import { wrapError } from '../errors'
+
+const reportedErrors = new WeakSet<object>()
+
+/**
+ * Calls `options.onError` once per failure, even when the error passes through
+ * several layers (e.g. printURL -> printHTML -> printContent). Errors that are
+ * not PrintErrors are wrapped for the callback; the original is still thrown.
+ */
+export function reportError(error: unknown, options: PrintOptions): void {
+  const key = typeof error === 'object' && error !== null ? error : null
+  if (!options.onError || (key && reportedErrors.has(key))) {
+    return
+  }
+  if (key) reportedErrors.add(key)
+  options.onError(wrapError(error) as PrintError)
+}
 
 /**
  * Default print options
  */
-export const DEFAULT_PRINT_OPTIONS: Required<
-  Pick<
-    PrintOptions,
-    'pageSize' | 'orientation' | 'copyStyles' | 'removeAfterPrint' | 'printBackground'
-  >
-> = {
+export const DEFAULT_PRINT_OPTIONS: {
+  pageSize: PageSize
+  orientation: Orientation
+  copyStyles: boolean
+  removeAfterPrint: boolean
+  printBackground: boolean
+} = {
   pageSize: 'A4',
   orientation: 'portrait',
   copyStyles: true,
@@ -89,7 +108,7 @@ export function buildPrintHTML(doc: PrintDocument, options: PrintOptions = {}): 
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>${doc.title}</title>
+        <title>${escapeHTML(doc.title)}</title>
         ${copiedStyles}
         ${externalStyles}
         ${buildStyleTag(doc.styles)}
@@ -112,14 +131,14 @@ export async function printContent(
   html: string,
   options: PrintOptions = {}
 ): Promise<void> {
-  // Call onBeforePrint callback
-  if (options.onBeforePrint) {
-    await options.onBeforePrint()
-  }
-
   let iframe: HTMLIFrameElement | null = null
 
   try {
+    // Call onBeforePrint callback
+    if (options.onBeforePrint) {
+      await options.onBeforePrint()
+    }
+
     // Create and print from iframe
     iframe = await createPrintableIframe(html)
     await printIframe(iframe)
@@ -129,9 +148,7 @@ export async function printContent(
       options.onAfterPrint()
     }
   } catch (error) {
-    if (options.onError) {
-      options.onError(error as import('../types').PrintError)
-    }
+    reportError(error, options)
     throw error
   } finally {
     // Clean up iframe

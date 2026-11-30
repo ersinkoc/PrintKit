@@ -52,11 +52,9 @@ export function usePDF(options?: PDFOptions): UsePDFResult {
   const [error, setError] = useState<PrintError | null>(null)
   const exporterRef = useRef<PDFExporter | null>(null)
 
-  // Merge context options with provided options
-  const mergedOptions: PDFOptions = {
-    ...context?.defaultOptions,
-    ...options,
-  }
+  // Latest context + hook options, read when an export starts
+  const optionsRef = useRef<PDFOptions>({})
+  optionsRef.current = { ...context?.defaultOptions, ...options }
 
   // Initialize exporter
   useEffect(() => {
@@ -66,30 +64,39 @@ export function usePDF(options?: PDFOptions): UsePDFResult {
     }
   }, [])
 
-  const download = useCallback(
-    async (target: PrintTarget, filename: string, pdfOptions?: PDFOptions) => {
-      if (!exporterRef.current) {
-        setError(new PrintError('PDF_EXPORT_FAILED', 'PDF exporter not initialized'))
-        return
+  const run = useCallback(
+    async <T,>(
+      exportFn: (exporter: PDFExporter, options: PDFOptions) => Promise<T>,
+      callOptions?: PDFOptions
+    ): Promise<T> => {
+      const exporter = exporterRef.current
+      if (!exporter) {
+        const notReady = new PrintError('PDF_EXPORT_FAILED', 'PDF exporter not initialized')
+        setError(notReady)
+        throw notReady
       }
 
       setIsExporting(true)
       setProgress(0)
       setError(null)
 
+      const hookOptions = optionsRef.current
       const finalOptions: PDFOptions = {
-        ...mergedOptions,
-        ...pdfOptions,
+        ...hookOptions,
+        ...callOptions,
         onProgress: (p) => {
           setProgress(p)
-          pdfOptions?.onProgress?.(p)
-          mergedOptions.onProgress?.(p)
+          hookOptions.onProgress?.(p)
+          if (callOptions?.onProgress !== hookOptions.onProgress) {
+            callOptions?.onProgress?.(p)
+          }
         },
       }
 
       try {
-        await exporterRef.current.download(target, filename, finalOptions)
+        const result = await exportFn(exporter, finalOptions)
         setProgress(100)
+        return result
       } catch (e) {
         const exportError =
           e instanceof PrintError
@@ -101,121 +108,31 @@ export function usePDF(options?: PDFOptions): UsePDFResult {
         setIsExporting(false)
       }
     },
-    [mergedOptions]
+    []
+  )
+
+  const download = useCallback(
+    (target: PrintTarget, filename: string, pdfOptions?: PDFOptions) =>
+      run((exporter, opts) => exporter.download(target, filename, opts), pdfOptions),
+    [run]
   )
 
   const toBlob = useCallback(
-    async (target: PrintTarget, pdfOptions?: PDFOptions) => {
-      if (!exporterRef.current) {
-        throw new PrintError('PDF_EXPORT_FAILED', 'PDF exporter not initialized')
-      }
-
-      setIsExporting(true)
-      setProgress(0)
-      setError(null)
-
-      const finalOptions: PDFOptions = {
-        ...mergedOptions,
-        ...pdfOptions,
-        onProgress: (p) => {
-          setProgress(p)
-          pdfOptions?.onProgress?.(p)
-          mergedOptions.onProgress?.(p)
-        },
-      }
-
-      try {
-        const blob = await exporterRef.current.toBlob(target, finalOptions)
-        setProgress(100)
-        return blob
-      } catch (e) {
-        const exportError =
-          e instanceof PrintError
-            ? e
-            : new PrintError('PDF_EXPORT_FAILED', e instanceof Error ? e.message : 'Unknown error')
-        setError(exportError)
-        throw exportError
-      } finally {
-        setIsExporting(false)
-      }
-    },
-    [mergedOptions]
+    (target: PrintTarget, pdfOptions?: PDFOptions) =>
+      run((exporter, opts) => exporter.toBlob(target, opts), pdfOptions),
+    [run]
   )
 
   const toBase64 = useCallback(
-    async (target: PrintTarget, pdfOptions?: PDFOptions) => {
-      if (!exporterRef.current) {
-        throw new PrintError('PDF_EXPORT_FAILED', 'PDF exporter not initialized')
-      }
-
-      setIsExporting(true)
-      setProgress(0)
-      setError(null)
-
-      const finalOptions: PDFOptions = {
-        ...mergedOptions,
-        ...pdfOptions,
-        onProgress: (p) => {
-          setProgress(p)
-          pdfOptions?.onProgress?.(p)
-          mergedOptions.onProgress?.(p)
-        },
-      }
-
-      try {
-        const base64 = await exporterRef.current.toBase64(target, finalOptions)
-        setProgress(100)
-        return base64
-      } catch (e) {
-        const exportError =
-          e instanceof PrintError
-            ? e
-            : new PrintError('PDF_EXPORT_FAILED', e instanceof Error ? e.message : 'Unknown error')
-        setError(exportError)
-        throw exportError
-      } finally {
-        setIsExporting(false)
-      }
-    },
-    [mergedOptions]
+    (target: PrintTarget, pdfOptions?: PDFOptions) =>
+      run((exporter, opts) => exporter.toBase64(target, opts), pdfOptions),
+    [run]
   )
 
   const toDataURL = useCallback(
-    async (target: PrintTarget, pdfOptions?: PDFOptions) => {
-      if (!exporterRef.current) {
-        throw new PrintError('PDF_EXPORT_FAILED', 'PDF exporter not initialized')
-      }
-
-      setIsExporting(true)
-      setProgress(0)
-      setError(null)
-
-      const finalOptions: PDFOptions = {
-        ...mergedOptions,
-        ...pdfOptions,
-        onProgress: (p) => {
-          setProgress(p)
-          pdfOptions?.onProgress?.(p)
-          mergedOptions.onProgress?.(p)
-        },
-      }
-
-      try {
-        const dataURL = await exporterRef.current.toDataURL(target, finalOptions)
-        setProgress(100)
-        return dataURL
-      } catch (e) {
-        const exportError =
-          e instanceof PrintError
-            ? e
-            : new PrintError('PDF_EXPORT_FAILED', e instanceof Error ? e.message : 'Unknown error')
-        setError(exportError)
-        throw exportError
-      } finally {
-        setIsExporting(false)
-      }
-    },
-    [mergedOptions]
+    (target: PrintTarget, pdfOptions?: PDFOptions) =>
+      run((exporter, opts) => exporter.toDataURL(target, opts), pdfOptions),
+    [run]
   )
 
   const clearError = useCallback(() => {

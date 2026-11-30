@@ -84,7 +84,7 @@ export function PrintButton({
 
     try {
       onPrintStart?.()
-      await print(printTarget, options)
+      await print(printTarget)
       onPrintComplete?.()
     } catch (err) {
       if (err instanceof PrintError) {
@@ -101,7 +101,7 @@ export function PrintButton({
           print: async () => {
             const printTarget = targetRef?.current ?? target
             if (printTarget) {
-              await print(printTarget, options)
+              await print(printTarget)
             }
           },
           isPrinting,

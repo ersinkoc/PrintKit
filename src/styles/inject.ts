@@ -1,3 +1,5 @@
+import { escapeHTML, escapeStyleContent } from '../utils/escape'
+
 /**
  * Generates a unique ID for injected styles
  */
@@ -42,14 +44,14 @@ export function removeAllPrintStyles(): void {
  */
 export function buildStyleTag(styles: string | string[]): string {
   const content = Array.isArray(styles) ? styles.join('\n') : styles
-  return `<style>${content}</style>`
+  return `<style>${escapeStyleContent(content)}</style>`
 }
 
 /**
  * Builds a link tag HTML string for external stylesheets
  */
 export function buildLinkTag(href: string): string {
-  return `<link rel="stylesheet" href="${href}">`
+  return `<link rel="stylesheet" href="${escapeHTML(href)}">`
 }
 
 /**

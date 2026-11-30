@@ -15,14 +15,14 @@ describe('React Context', () => {
       const defaultOptions = { pageSize: 'A4' as const }
       
       const wrapper = ({ children }: { children: React.ReactNode }) => (
-        <PrintContext.Provider value={{ defaultOptions }}>
+        <PrintContext.Provider value={{ defaultOptions, setDefaultOptions: () => undefined }}>
           {children}
         </PrintContext.Provider>
       )
       
       const { result } = renderHook(() => usePrintContextOptional(), { wrapper })
       
-      expect(result.current).toEqual({ defaultOptions })
+      expect(result.current?.defaultOptions).toEqual(defaultOptions)
     })
   })
 
@@ -37,14 +37,14 @@ describe('React Context', () => {
       const defaultOptions = { pageSize: 'Letter' as const }
       
       const wrapper = ({ children }: { children: React.ReactNode }) => (
-        <PrintContext.Provider value={{ defaultOptions }}>
+        <PrintContext.Provider value={{ defaultOptions, setDefaultOptions: () => undefined }}>
           {children}
         </PrintContext.Provider>
       )
       
       const { result } = renderHook(() => usePrintContext(), { wrapper })
       
-      expect(result.current).toEqual({ defaultOptions })
+      expect(result.current?.defaultOptions).toEqual(defaultOptions)
     })
   })
 })

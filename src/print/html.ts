@@ -1,6 +1,7 @@
 import type { PrintOptions } from '../types'
 import { createPrintError } from '../errors'
-import { sanitizeHTML } from '../utils/dom'
+import { sanitizeHTML, sanitizeDocument } from '../utils/sanitize'
+import { escapeHTML } from '../utils/escape'
 import { buildPrintDocument, buildPrintHTML, printContent } from './element'
 
 /**
@@ -63,25 +64,28 @@ export function extractStyles(html: string): string[] {
  */
 export async function printHTML(
   html: string,
-  options: PrintOptions = {}
+  options: PrintOptions = {},
+  baseURL?: string
 ): Promise<void> {
   // Validate HTML
   validateHTML(html)
 
-  // Sanitize HTML to prevent XSS
-  const sanitized = sanitizeHTML(html)
-
   let content: string
   let additionalStyles: string[] = []
+  let additionalStyleSheets: string[] = []
 
-  // Check if it's a complete document
-  if (isCompleteDocument(sanitized)) {
-    // Extract body content and styles from the document
-    content = extractBodyContent(sanitized)
-    additionalStyles = extractStyles(sanitized)
+  // Sanitize HTML to prevent XSS: the print frame shares the page's origin
+  if (isCompleteDocument(html)) {
+    // Keep the body plus the <style> and <link rel="stylesheet"> of the head
+    const sanitized = sanitizeDocument(html, baseURL)
+    content = sanitized.body
+    additionalStyles = sanitized.styles
+    additionalStyleSheets = sanitized.styleSheets
   } else {
-    content = sanitized
+    content = sanitizeHTML(html)
   }
+
+  const styleSheets = [...(options.styleSheets ?? []), ...additionalStyleSheets]
 
   // Merge extracted styles with provided styles
   const mergedStyles: string | string[] = Array.isArray(options.styles)
@@ -91,13 +95,16 @@ export async function printHTML(
       : additionalStyles
 
   // Build print document with modified options
-  const doc = buildPrintDocument(content, {
-    ...options,
-    styles: mergedStyles.length > 0 ? mergedStyles : undefined,
-  })
+  const { styles: _styles, styleSheets: _styleSheets, ...rest } = options
+  const documentOptions: PrintOptions = {
+    ...rest,
+    ...(mergedStyles.length > 0 ? { styles: mergedStyles } : {}),
+    ...(styleSheets.length > 0 ? { styleSheets } : {}),
+  }
+  const doc = buildPrintDocument(content, documentOptions)
 
   // Build HTML document
-  const printableHTML = buildPrintHTML(doc, options)
+  const printableHTML = buildPrintHTML(doc, documentOptions)
 
   // Print
   await printContent(printableHTML, options)
@@ -115,7 +122,7 @@ export function wrapInHTMLDocument(
     <html>
       <head>
         <meta charset="utf-8">
-        <title>${title}</title>
+        <title>${escapeHTML(title)}</title>
       </head>
       <body>
         ${content}

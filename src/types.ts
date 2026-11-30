@@ -14,10 +14,10 @@ export type Orientation = 'portrait' | 'landscape'
 // ============ MARGINS ============
 
 export interface MarginOptions {
-  top?: number | string
-  right?: number | string
-  bottom?: number | string
-  left?: number | string
+  top?: number | string | undefined
+  right?: number | string | undefined
+  bottom?: number | string | undefined
+  left?: number | string | undefined
 }
 
 // ============ PAGE INFO ============
@@ -35,35 +35,35 @@ export type HeaderFooterFn = (info: PageInfo) => string
 
 export interface PrintOptions {
   // Document settings
-  title?: string
-  pageSize?: PageSize
-  orientation?: Orientation
+  title?: string | undefined
+  pageSize?: PageSize | undefined
+  orientation?: Orientation | undefined
 
   // Margins
-  margin?: number | MarginOptions
+  margin?: number | string | MarginOptions | undefined
 
   // Headers & footers
-  header?: string | HeaderFooterFn
-  footer?: string | HeaderFooterFn
+  header?: string | HeaderFooterFn | undefined
+  footer?: string | HeaderFooterFn | undefined
 
   // Styling
-  styles?: string | string[]
-  styleSheets?: string[]
-  copyStyles?: boolean
+  styles?: string | string[] | undefined
+  styleSheets?: string[] | undefined
+  copyStyles?: boolean | undefined
 
   // Page breaks
-  pageBreakBefore?: string
-  pageBreakAfter?: string
-  avoidBreakInside?: string
+  pageBreakBefore?: string | undefined
+  pageBreakAfter?: string | undefined
+  avoidBreakInside?: string | undefined
 
   // Behavior
-  removeAfterPrint?: boolean
-  printBackground?: boolean
+  removeAfterPrint?: boolean | undefined
+  printBackground?: boolean | undefined
 
   // Callbacks
-  onBeforePrint?: () => void | Promise<void>
-  onAfterPrint?: () => void
-  onError?: (error: PrintError) => void
+  onBeforePrint?: (() => void | Promise<void>) | undefined
+  onAfterPrint?: (() => void) | undefined
+  onError?: ((error: PrintError) => void) | undefined
 }
 
 // ============ PRINT TARGET ============
@@ -79,11 +79,11 @@ export interface Printer {
   printURL(url: string, options?: PrintOptions): Promise<void>
   printImage(
     src: string | HTMLImageElement,
-    options?: PrintOptions
+    options?: PrintOptions | undefined
   ): Promise<void>
   printImages(
     sources: (string | HTMLImageElement)[],
-    options?: PrintOptions
+    options?: PrintOptions | undefined
   ): Promise<void>
   printJSON(data: unknown, options?: PrintJSONOptions): Promise<void>
   printTable(data: TableData, options?: PrintTableOptions): Promise<void>
@@ -99,28 +99,28 @@ export interface Printer {
 // ============ PREVIEW OPTIONS ============
 
 export interface PreviewOptions extends PrintOptions {
-  modal?: ModalOptions
-  toolbar?: ToolbarOptions
-  onPrint?: () => void
-  onDownload?: () => void
-  onClose?: () => void
+  modal?: ModalOptions | undefined
+  toolbar?: ToolbarOptions | undefined
+  onPrint?: (() => void) | undefined
+  onDownload?: (() => void) | undefined
+  onClose?: (() => void) | undefined
 }
 
 export interface ModalOptions {
-  width?: string | number
-  height?: string | number
-  showToolbar?: boolean
-  showPageNumbers?: boolean
-  zoom?: number
-  className?: string
+  width?: string | number | undefined
+  height?: string | number | undefined
+  showToolbar?: boolean | undefined
+  showPageNumbers?: boolean | undefined
+  zoom?: number | undefined
+  className?: string | undefined
 }
 
 export interface ToolbarOptions {
-  print?: boolean
-  download?: boolean
-  zoom?: boolean
-  navigation?: boolean
-  close?: boolean
+  print?: boolean | undefined
+  download?: boolean | undefined
+  zoom?: boolean | undefined
+  navigation?: boolean | undefined
+  close?: boolean | undefined
 }
 
 // ============ PREVIEW INTERFACE ============
@@ -155,19 +155,19 @@ export interface PrintPreview {
 // ============ PDF OPTIONS ============
 
 export interface PDFOptions extends PrintOptions {
-  quality?: number
-  scale?: number
-  metadata?: PDFMetadata
-  onProgress?: (progress: number) => void
+  quality?: number | undefined
+  scale?: number | undefined
+  metadata?: PDFMetadata | undefined
+  onProgress?: ((progress: number) => void) | undefined
 }
 
 export interface PDFMetadata {
-  title?: string
-  author?: string
-  subject?: string
-  keywords?: string[]
-  creator?: string
-  creationDate?: Date
+  title?: string | undefined
+  author?: string | undefined
+  subject?: string | undefined
+  keywords?: string[] | undefined
+  creator?: string | undefined
+  creationDate?: Date | undefined
 }
 
 // ============ PDF EXPORTER INTERFACE ============
@@ -179,12 +179,12 @@ export interface PDFExporter {
   download(
     target: PrintTarget,
     filename: string,
-    options?: PDFOptions
+    options?: PDFOptions | undefined
   ): Promise<void>
   downloadHTML(
     html: string,
     filename: string,
-    options?: PDFOptions
+    options?: PDFOptions | undefined
   ): Promise<void>
 }
 
@@ -196,15 +196,19 @@ export type JobStatus = 'pending' | 'printing' | 'completed' | 'failed'
 export interface PrintJob {
   id: string
   content: PrintTarget
-  options?: PrintOptions
-  priority?: JobPriority
+  options?: PrintOptions | undefined
+  priority?: JobPriority | undefined
+  /** Number of automatic retries after a failed attempt (default 0) */
+  retries?: number | undefined
+  /** Number of attempts made so far */
+  attempts?: number | undefined
   status: JobStatus
-  error?: Error
+  error?: Error | undefined
   createdAt: Date
-  completedAt?: Date
+  completedAt?: Date | undefined
 }
 
-export type NewPrintJob = Omit<PrintJob, 'id' | 'status' | 'createdAt'>
+export type NewPrintJob = Omit<PrintJob, 'id' | 'status' | 'createdAt' | 'attempts'>
 
 // ============ QUEUE EVENTS ============
 
@@ -227,6 +231,8 @@ export type QueueEventHandler<E extends QueueEvent> = E extends 'jobError'
 export interface PrintQueue {
   add(job: NewPrintJob): string
   remove(jobId: string): boolean
+  /** Puts a failed job back in the queue; returns false if it is not a failed job */
+  retry(jobId: string): boolean
   clear(): void
 
   getJob(jobId: string): PrintJob | undefined
@@ -249,40 +255,40 @@ export interface PrintQueue {
 export interface TableData {
   headers: string[]
   rows: (string | number)[][]
-  caption?: string
+  caption?: string | undefined
 }
 
 export interface PrintTableOptions extends PrintOptions {
-  tableStyles?: string
-  headerStyles?: string
-  cellStyles?: string
-  stripedRows?: boolean
-  bordered?: boolean
+  tableStyles?: string | undefined
+  headerStyles?: string | undefined
+  cellStyles?: string | undefined
+  stripedRows?: boolean | undefined
+  bordered?: boolean | undefined
 }
 
 // ============ JSON OPTIONS ============
 
 export interface PrintJSONOptions extends PrintOptions {
-  indent?: number
-  syntaxHighlight?: boolean
-  collapsible?: boolean
+  indent?: number | undefined
+  syntaxHighlight?: boolean | undefined
+  collapsible?: boolean | undefined
 }
 
 // ============ FORMAT OPTIONS ============
 
 export interface FormatOptions {
-  removeScripts?: boolean
-  removeInputs?: boolean
-  inlineStyles?: boolean
-  removeHidden?: boolean
+  removeScripts?: boolean | undefined
+  removeInputs?: boolean | undefined
+  inlineStyles?: boolean | undefined
+  removeHidden?: boolean | undefined
 }
 
 // ============ PAGE OPTIONS ============
 
 export interface PageOptions {
-  pageSize?: PageSize
-  margin?: number | MarginOptions
-  orientation?: Orientation
+  pageSize?: PageSize | undefined
+  margin?: number | string | MarginOptions | undefined
+  orientation?: Orientation | undefined
 }
 
 // ============ ERROR ============
@@ -313,8 +319,8 @@ export interface Dimensions {
 export interface PrintDocument {
   content: string
   styles: string
-  header?: string
-  footer?: string
+  header?: string | undefined
+  footer?: string | undefined
   pageSize: Dimensions
   margins: Required<MarginOptions>
   title: string

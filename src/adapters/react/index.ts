@@ -59,6 +59,10 @@ export {
   PRINT_ONLY_CLASS,
 } from '../../styles/default'
 
+// The same class as `PrintError` from '@oxog/printkit' (shared chunk), so
+// `instanceof` works on errors from the hooks whichever entry it is imported from
+export { PrintError, isPrintError } from '../../errors'
+
 export {
   BREAK_BEFORE_CLASS,
   BREAK_AFTER_CLASS,

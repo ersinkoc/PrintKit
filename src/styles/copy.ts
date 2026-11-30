@@ -1,3 +1,5 @@
+import { buildLinkTag, buildStyleTag } from './inject'
+
 /**
  * Copies all linked stylesheets from the current page
  */
@@ -8,7 +10,7 @@ export function copyLinkedStylesheets(): string[] {
   linkElements.forEach((link) => {
     const href = (link as HTMLLinkElement).href
     if (href) {
-      links.push(`<link rel="stylesheet" href="${href}">`)
+      links.push(buildLinkTag(href))
     }
   })
 
@@ -30,7 +32,7 @@ export function copyInlineStyles(): string[] {
 
     const content = style.textContent
     if (content) {
-      styles.push(`<style>${content}</style>`)
+      styles.push(buildStyleTag(content))
     }
   })
 

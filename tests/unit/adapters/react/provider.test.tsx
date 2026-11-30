@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
-import React from 'react'
 import { PrintProvider } from '../../../../src/adapters/react/provider'
 import { usePrintContext } from '../../../../src/adapters/react/context'
 
@@ -83,7 +82,7 @@ describe('PrintProvider', () => {
       )
     }
     
-    const { rerender } = render(
+    render(
       <PrintProvider defaultOptions={{ pageSize: 'A4' as const }}>
         <TestConsumer />
         <OptionUpdater />

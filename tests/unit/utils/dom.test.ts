@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import {
   resolveElement,
   resolveElements,
@@ -206,7 +206,7 @@ describe('DOM utilities', () => {
       
       // Simulate image load
       setTimeout(() => {
-        img.onload?.(new Event('load'))
+        img.dispatchEvent(new Event('load'))
       }, 10)
 
       await expect(promise).resolves.toBeUndefined()
@@ -222,7 +222,7 @@ describe('DOM utilities', () => {
       
       // Simulate image error
       setTimeout(() => {
-        img.onerror?.(new Event('error'))
+        img.dispatchEvent(new Event('error'))
       }, 10)
 
       await expect(promise).resolves.toBeUndefined()
@@ -261,7 +261,6 @@ describe('DOM utilities', () => {
     })
 
     it('should throw with element description when HTMLElement not found', () => {
-      const detachedDiv = document.createElement('div')
       // This div is not in the document so resolveElements won't find it by this selector
       expect(() => resolveTargetOrThrow('#some-id')).toThrow(PrintError)
     })

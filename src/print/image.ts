@@ -1,6 +1,8 @@
 import type { PrintOptions } from '../types'
 import { createPrintError } from '../errors'
 import { loadImage } from '../utils/canvas'
+import { escapeHTML } from '../utils/escape'
+import { isUnsafeURL } from '../utils/sanitize'
 import { buildPrintDocument, buildPrintHTML, printContent } from './element'
 
 /**
@@ -20,6 +22,9 @@ export function validateImageSource(src: string | HTMLImageElement): void {
   const url = resolveImageSource(src)
   if (!url || url.trim().length === 0) {
     throw createPrintError('ELEMENT_NOT_FOUND', 'Image source is empty')
+  }
+  if (isUnsafeURL(url)) {
+    throw createPrintError('ELEMENT_NOT_FOUND', 'Image source must be an image URL')
   }
 }
 
@@ -48,8 +53,8 @@ export function buildImageHTML(
       page-break-inside: avoid;
     ">
       <img 
-        src="${src}" 
-        alt="${alt}"
+        src="${escapeHTML(src)}" 
+        alt="${escapeHTML(alt)}"
         style="
           max-width: 100%;
           max-height: 100%;

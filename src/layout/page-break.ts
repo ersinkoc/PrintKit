@@ -73,9 +73,9 @@ export function buildPageBreakCSS(): string {
  * Builds CSS for page break selectors
  */
 export function buildPageBreakSelectorsCSS(options: {
-  pageBreakBefore?: string
-  pageBreakAfter?: string
-  avoidBreakInside?: string
+  pageBreakBefore?: string | undefined
+  pageBreakAfter?: string | undefined
+  avoidBreakInside?: string | undefined
 }): string {
   const rules: string[] = []
 

@@ -179,7 +179,7 @@ describe('PrintQueue', () => {
       queue.on('jobStart', jobStartHandler)
       queue.on('jobComplete', jobCompleteHandler)
 
-      const jobId = queue.add({ content: div })
+      queue.add({ content: div })
 
       await queue.printNext()
 

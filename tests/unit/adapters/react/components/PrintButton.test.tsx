@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
-import React, { createRef } from 'react'
+import { createRef } from 'react'
 import { PrintButton } from '../../../../../src/adapters/react/components/PrintButton'
 import { PrintProvider } from '../../../../../src/adapters/react/provider'
 

@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import type { PrintOptions, PrintTarget, Printer } from '../../../types'
 import { createPrinter } from '../../../core/printer'
+import { mergeOptions } from '../../../core/config'
 import { PrintError } from '../../../errors'
 import { usePrintContextOptional } from '../context'
 
@@ -43,27 +44,20 @@ export function usePrint(options?: PrintOptions): UsePrintResult {
   const [error, setError] = useState<PrintError | null>(null)
   const printerRef = useRef<Printer | null>(null)
 
-  // Merge context options with provided options
-  const mergedOptions = {
-    ...context?.defaultOptions,
-    ...options,
-  }
+  // Latest context + hook options, read at call time. They are merged per call
+  // instead of being pushed into the printer on every render (which appended
+  // `styles`/`styleSheets` again on each render).
+  const optionsRef = useRef<PrintOptions>({})
+  optionsRef.current = mergeOptions(context?.defaultOptions ?? {}, options)
 
   // Initialize printer
   useEffect(() => {
-    printerRef.current = createPrinter(mergedOptions)
+    printerRef.current = createPrinter()
     return () => {
       printerRef.current?.destroy()
       printerRef.current = null
     }
-  }, []) // Only initialize once
-
-  // Update options when they change
-  useEffect(() => {
-    if (printerRef.current) {
-      printerRef.current.setDefaultOptions(mergedOptions)
-    }
-  }, [mergedOptions])
+  }, [])
 
   const print = useCallback(
     async (target: PrintTarget, printOptions?: PrintOptions) => {
@@ -76,7 +70,7 @@ export function usePrint(options?: PrintOptions): UsePrintResult {
       setError(null)
 
       try {
-        await printerRef.current.print(target, printOptions)
+        await printerRef.current.print(target, mergeOptions(optionsRef.current, printOptions))
       } catch (e) {
         const printError =
           e instanceof PrintError
@@ -102,7 +96,7 @@ export function usePrint(options?: PrintOptions): UsePrintResult {
       setError(null)
 
       try {
-        await printerRef.current.printHTML(html, printOptions)
+        await printerRef.current.printHTML(html, mergeOptions(optionsRef.current, printOptions))
       } catch (e) {
         const printError =
           e instanceof PrintError
@@ -128,7 +122,7 @@ export function usePrint(options?: PrintOptions): UsePrintResult {
       setError(null)
 
       try {
-        await printerRef.current.printURL(url, printOptions)
+        await printerRef.current.printURL(url, mergeOptions(optionsRef.current, printOptions))
       } catch (e) {
         const printError =
           e instanceof PrintError

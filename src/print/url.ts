@@ -1,5 +1,6 @@
 import type { PrintOptions } from '../types'
 import { createPrintError } from '../errors'
+import { reportError } from './element'
 import { printHTML } from './html'
 
 /**
@@ -67,15 +68,16 @@ export async function printURL(
     const content = await fetchURLContent(absoluteURL)
 
     // Print the fetched HTML
-    await printHTML(content, {
-      ...options,
-      title: options.title ?? absoluteURL,
-    })
+    await printHTML(
+      content,
+      {
+        ...options,
+        title: options.title ?? absoluteURL,
+      },
+      absoluteURL
+    )
   } catch (error) {
-    // If fetch fails, try iframe-based printing as fallback
-    if (options.onError) {
-      options.onError(error as import('../types').PrintError)
-    }
+    reportError(error, options)
     throw error
   }
 }
@@ -132,7 +134,7 @@ export async function printURLViaIframe(
 
         cleanup()
         resolve()
-      } catch (error) {
+      } catch {
         cleanup()
         const printError = createPrintError(
           'IFRAME_LOAD_FAILED',

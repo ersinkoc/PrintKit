@@ -70,7 +70,7 @@ describe('usePrint hook', () => {
     await act(async () => {
       try {
         await result.current.print('#non-existent')
-      } catch (e) {
+      } catch {
         // Expected to throw
       }
     })
@@ -89,7 +89,7 @@ describe('usePrint hook', () => {
     await act(async () => {
       try {
         await result.current.print('#non-existent')
-      } catch (e) {
+      } catch {
         // Expected
       }
     })
@@ -132,7 +132,7 @@ describe('usePrint hook', () => {
     await act(async () => {
       try {
         await result.current.print('#test-content')
-      } catch (e) {
+      } catch {
         // May throw
       }
     })
@@ -148,7 +148,7 @@ describe('usePrint hook', () => {
     await act(async () => {
       try {
         await result.current.printHTML('')
-      } catch (e) {
+      } catch {
         // Expected to throw
       }
     })
@@ -169,7 +169,7 @@ describe('usePrint hook', () => {
     await act(async () => {
       try {
         await result.current.printURL('http://invalid-url')
-      } catch (e) {
+      } catch {
         // Expected to throw
       }
     })
@@ -188,7 +188,7 @@ describe('usePrint hook', () => {
       try {
         // Cause a generic error by printing empty HTML
         await result.current.printHTML('')
-      } catch (e) {
+      } catch {
         // Expected
       }
     })
@@ -217,7 +217,7 @@ describe('usePrint hook', () => {
     await act(async () => {
       try {
         await result.current.printHTML('<p>Test</p>')
-      } catch (e) {
+      } catch {
         // May throw
       }
     })
@@ -230,7 +230,7 @@ describe('usePrint hook', () => {
     await act(async () => {
       try {
         await result.current.printURL('http://test.com')
-      } catch (e) {
+      } catch {
         // May throw
       }
     })
@@ -247,7 +247,7 @@ describe('usePrint hook', () => {
     await act(async () => {
       try {
         await result.current.printHTML('')
-      } catch (e) {
+      } catch {
         // Expected to throw
       }
     })
@@ -268,7 +268,7 @@ describe('usePrint hook', () => {
     await act(async () => {
       try {
         await result.current.printURL('http://fail.test')
-      } catch (e) {
+      } catch {
         // Expected to throw
       }
     })
@@ -287,7 +287,7 @@ describe('usePrint hook', () => {
     await act(async () => {
       try {
         await result.current.print('#non-existent-element-12345')
-      } catch (e) {
+      } catch {
         // Expected
       }
     })

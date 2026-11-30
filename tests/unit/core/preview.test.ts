@@ -293,27 +293,104 @@ describe('PrintPreview', () => {
   })
 
   describe('download', () => {
-    it('should trigger download', async () => {
-      const onDownload = vi.fn()
-      const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
-      const preview = createPrintPreview('#test-content', { onDownload })
-      preview.open()
-      
-      await preview.download('test.pdf')
-      
-      expect(onDownload).toHaveBeenCalled()
-      consoleSpy.mockRestore()
+    let downloads: string[]
+    let click: typeof HTMLAnchorElement.prototype.click
+
+    beforeEach(() => {
+      downloads = []
+      click = HTMLAnchorElement.prototype.click
+      HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) {
+        downloads.push(this.download)
+      }
     })
 
-    it('should use default filename', async () => {
-      const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
-      const preview = createPrintPreview('#test-content')
+    afterEach(() => {
+      HTMLAnchorElement.prototype.click = click
+    })
+
+    it('downloads a PDF instead of opening the print dialog', async () => {
+      const onDownload = vi.fn()
+      const onPrint = vi.fn()
+      const preview = createPrintPreview('#test-content', { onDownload, onPrint })
       preview.open()
-      
+
+      await preview.download('test.pdf')
+
+      expect(downloads).toEqual(['test.pdf'])
+      expect(onDownload).toHaveBeenCalledTimes(1)
+      expect(onPrint).not.toHaveBeenCalled()
+      expect(document.querySelectorAll('iframe').length).toBe(0)
+      preview.destroy()
+    })
+
+    it('uses document.pdf as the default filename', async () => {
+      const preview = createPrintPreview('#test-content')
       await preview.download()
-      
-      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('document.pdf'))
-      consoleSpy.mockRestore()
+      expect(downloads).toEqual(['document.pdf'])
+    })
+
+    it('reports download failures through onError', async () => {
+      const onError = vi.fn()
+      const preview = createPrintPreview('#missing', { onError })
+      await expect(preview.download()).rejects.toThrow('Element not found')
+      expect(onError).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('toolbar actions', () => {
+    it('does not leave unhandled rejections when printing from the toolbar fails', async () => {
+      const unhandled = vi.fn()
+      process.on('unhandledRejection', unhandled)
+      const onError = vi.fn()
+      try {
+        const preview = createPrintPreview('#test-content', {
+          onError,
+          onBeforePrint: () => {
+            throw new Error('veto')
+          },
+        })
+        preview.open()
+        const printButton = Array.from(document.querySelectorAll('.printkit-preview-toolbar button')).find(
+          (button) => button.textContent === 'Print'
+        ) as HTMLButtonElement
+        printButton.click()
+        await new Promise((resolve) => setTimeout(resolve, 20))
+        expect(unhandled).not.toHaveBeenCalled()
+        expect(onError).toHaveBeenCalledTimes(1)
+        expect(onError.mock.calls[0]?.[0]).toMatchObject({ name: 'PrintError', message: expect.stringContaining('veto') })
+        preview.destroy()
+      } finally {
+        process.off('unhandledRejection', unhandled)
+      }
+    })
+
+    it('does not leave unhandled rejections when downloading from the toolbar fails', async () => {
+      const unhandled = vi.fn()
+      process.on('unhandledRejection', unhandled)
+      try {
+        const host = document.getElementById('test-content') as HTMLElement
+        const preview = createPrintPreview(host)
+        preview.open()
+        host.remove()
+        // Target no longer resolvable: a detached element still resolves, so break it
+        ;(preview as unknown as { target: unknown }).target = '#gone'
+        const button = Array.from(document.querySelectorAll('.printkit-preview-toolbar button')).find(
+          (b) => b.textContent === 'Download'
+        ) as HTMLButtonElement
+        button.click()
+        await new Promise((resolve) => setTimeout(resolve, 20))
+        expect(unhandled).not.toHaveBeenCalled()
+        preview.destroy()
+      } finally {
+        process.off('unhandledRejection', unhandled)
+      }
+    })
+
+    it('reports print() failures through onError exactly once', async () => {
+      const onError = vi.fn()
+      const preview = createPrintPreview('#missing', { onError })
+      await expect(preview.print()).rejects.toThrow('Element not found')
+      expect(onError).toHaveBeenCalledTimes(1)
     })
   })
 

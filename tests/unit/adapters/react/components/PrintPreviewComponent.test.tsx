@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, fireEvent, act } from '@testing-library/react'
-import React from 'react'
 import { PrintPreview } from '../../../../../src/adapters/react/components/PrintPreview'
 
 describe('PrintPreview component', () => {
@@ -17,7 +16,7 @@ describe('PrintPreview component', () => {
     const ref = { current: container }
     
     const { container: renderContainer } = render(
-      <PrintPreview target={ref} isOpen={false} onClose={() => {}} />
+      <PrintPreview targetRef={ref} isOpen={false} onClose={() => {}} />
     )
     
     // Component returns null when no trigger
@@ -34,7 +33,7 @@ describe('PrintPreview component', () => {
     
     const { getByText } = render(
       <PrintPreview 
-        target={ref} 
+        targetRef={ref} 
         isOpen={false} 
         onClose={() => {}} 
         trigger={<button>Preview</button>}
@@ -72,7 +71,7 @@ describe('PrintPreview component', () => {
     const ref = { current: null }
     
     const { container: renderContainer } = render(
-      <PrintPreview target={ref} isOpen={true} onClose={() => {}} />
+      <PrintPreview targetRef={ref} isOpen={true} onClose={() => {}} />
     )
     
     // Should not throw, even with null ref - returns null
@@ -89,7 +88,7 @@ describe('PrintPreview component', () => {
     // Just ensure it accepts the prop without error
     const { container: renderContainer } = render(
       <PrintPreview
-        target={ref}
+        targetRef={ref}
         isOpen={false}
         onClose={() => {}}
         pageSize="Letter"
@@ -111,7 +110,7 @@ describe('PrintPreview component', () => {
     
     const { container: renderContainer } = render(
       <PrintPreview
-        target={ref}
+        targetRef={ref}
         isOpen={false}
         onClose={() => {}}
         onPrint={onPrint}

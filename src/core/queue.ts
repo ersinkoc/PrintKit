@@ -60,6 +60,7 @@ class PrintQueueImpl implements PrintQueue {
   private isPaused = false
   private isProcessing = false
   private defaultOptions: PrintOptions
+  private running: Promise<void> | null = null
 
   constructor(options?: PrintOptions) {
     this.defaultOptions = options ?? {}
@@ -87,6 +88,20 @@ class PrintQueueImpl implements PrintQueue {
    */
   remove(jobId: string): boolean {
     return this.jobs.delete(jobId)
+  }
+
+  /**
+   * Puts a failed job back in the queue so the next printNext/printAll runs it again
+   */
+  retry(jobId: string): boolean {
+    const job = this.jobs.get(jobId)
+    if (!job || job.status !== 'failed') {
+      return false
+    }
+    job.status = 'pending'
+    delete job.error
+    delete job.completedAt
+    return true
   }
 
   /**
@@ -149,11 +164,21 @@ class PrintQueueImpl implements PrintQueue {
   /**
    * Prints all jobs in the queue
    */
-  async printAll(): Promise<void> {
+  printAll(): Promise<void> {
     if (this.isPaused) {
-      return
+      return Promise.resolve()
     }
+    // A second printAll() while one is running joins it instead of printing
+    // jobs concurrently
+    if (!this.running) {
+      this.running = this.runAll().finally(() => {
+        this.running = null
+      })
+    }
+    return this.running
+  }
 
+  private async runAll(): Promise<void> {
     while (!this.isPaused) {
       const pendingJobs = this.getPendingJobs()
       const nextJob = pendingJobs[0]
@@ -222,13 +247,24 @@ class PrintQueueImpl implements PrintQueue {
     this.emitter.emit('jobStart', job)
 
     try {
-      await this.printer.print(job.content, job.options)
-      job.status = 'completed'
-      job.completedAt = new Date()
-      this.emitter.emit('jobComplete', job)
-    } catch (error) {
+      const maxAttempts = 1 + Math.max(0, Math.floor(job.retries ?? 0))
+      let lastError: unknown
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        job.attempts = (job.attempts ?? 0) + 1
+        try {
+          await this.printer.print(job.content, job.options)
+          job.status = 'completed'
+          job.completedAt = new Date()
+          this.emitter.emit('jobComplete', job)
+          return
+        } catch (error) {
+          lastError = error
+          // A removed or cleared job is not retried
+          if (!this.jobs.has(job.id)) break
+        }
+      }
       job.status = 'failed'
-      job.error = error instanceof Error ? error : new Error(String(error))
+      job.error = lastError instanceof Error ? lastError : new Error(String(lastError))
       job.completedAt = new Date()
       this.emitter.emit('jobError', job, job.error)
     } finally {

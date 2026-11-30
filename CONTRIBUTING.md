@@ -64,8 +64,8 @@ npm run dev          # Watch mode build
 npm run build        # Production build
 
 # Testing
-npm test             # Watch mode tests
-npm run test:run     # Run tests once
+npm test             # Run tests once
+npm run test:watch   # Watch mode tests
 npm run test:coverage # Run with coverage report
 
 # Code Quality
@@ -79,7 +79,7 @@ We use [Vitest](https://vitest.dev/) for testing. Tests are located in the `test
 
 ```bash
 # Run all tests
-npm run test:run
+npm test
 
 # Run with coverage
 npm run test:coverage

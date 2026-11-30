@@ -29,7 +29,7 @@
 | **Print Queue** | Batch printing with priority and retry |
 | **React Integration** | Hooks (`usePrint`, `usePDF`) and Components |
 | **Zero Dependencies** | No runtime dependencies |
-| **Tiny Bundle** | < 40KB minified |
+| **Small Bundle** | ~46 KB minified (~14 KB gzipped), tree-shakeable |
 
 ## Installation
 
@@ -94,20 +94,38 @@ const base64 = await pdf.toBase64('#content')
 
 // Get as Data URL
 const dataUrl = await pdf.toDataURL('#content')
+
+// Options: page layout, JPEG quality, render scale, metadata, progress
+await pdf.download('#content', 'report.pdf', {
+  pageSize: 'A4',
+  margin: '15mm',
+  metadata: { title: 'Quarterly report', author: 'Finance' },
+  onProgress: (percent) => console.log(percent),
+})
 ```
+
+How it works: the element is laid out at the printable width of the page,
+captured with its computed styles into an SVG `<foreignObject>`, rasterized
+to a canvas and written as one JPEG image per page (content taller than a page
+is split across pages). Text in the PDF is therefore not selectable. Same-origin
+and data-URL images, canvases and form values are included; cross-origin images
+without CORS headers, web fonts (the system fallback font is used), CSS
+`::before`/`::after` content and CSS background images are not. Browsers that
+refuse to read back such canvases reject with a `PDF_EXPORT_FAILED` error.
 
 ## React Integration
 
 ```tsx
-import { 
-  PrintProvider, 
-  usePrint, 
+import { useRef } from 'react'
+import {
+  PrintProvider,
+  usePrint,
   usePDF,
-  PrintButton,
   Printable,
   PageBreak,
   NoPrint,
-  PrintOnly
+  PrintOnly,
+  type PrintableRef,
 } from '@oxog/printkit/react'
 
 function App() {
@@ -121,17 +139,26 @@ function App() {
 function Invoice() {
   const { print, isPrinting } = usePrint()
   const { download, isExporting } = usePDF()
-  const contentRef = useRef(null)
+  // A Printable ref exposes print() and getElement()
+  const contentRef = useRef<PrintableRef>(null)
+
+  const handlePrint = () => contentRef.current?.print()
+  const handleDownload = () => {
+    const element = contentRef.current?.getElement()
+    if (element) void download(element, 'invoice.pdf')
+  }
 
   return (
     <div>
       <NoPrint>
-        <button onClick={() => print(contentRef.current)}>
+        <button onClick={handlePrint}>
           {isPrinting ? 'Printing...' : 'Print'}
         </button>
-        <button onClick={() => download(contentRef.current, 'invoice.pdf')}>
+        <button onClick={handleDownload}>
           {isExporting ? 'Exporting...' : 'Download PDF'}
         </button>
+        {/* usePrint().print takes an element or a selector */}
+        <button onClick={() => print('#invoice-summary')}>Print summary</button>
       </NoPrint>
 
       <Printable ref={contentRef}>
@@ -147,6 +174,8 @@ function Invoice() {
           <p>Printed on: {new Date().toLocaleDateString()}</p>
         </PrintOnly>
       </Printable>
+
+      <div id="invoice-summary">Total: $1,234</div>
     </div>
   )
 }
@@ -212,11 +241,12 @@ await printer.printTable({
 ```typescript
 import { createPrintQueue } from '@oxog/printkit'
 
-const queue = createPrintQueue({ concurrency: 1 })
+// Jobs run one at a time; the options are defaults for every job
+const queue = createPrintQueue({ pageSize: 'A4' })
 
-// Add jobs
-queue.add({ content: '#invoice1', priority: 'high' })
-queue.add({ content: '#invoice2', priority: 'normal' })
+// Add jobs (retries: automatic extra attempts after a failure)
+queue.add({ content: '#invoice1', priority: 'high', retries: 2 })
+const id = queue.add({ content: '#invoice2', priority: 'normal' })
 queue.add({ content: '#invoice3', priority: 'low' })
 
 // Event listeners
@@ -229,6 +259,9 @@ await queue.printAll()
 
 // Or process one by one
 await queue.printNext()
+
+// Put a failed job back in the queue
+if (queue.getJob(id)?.status === 'failed') queue.retry(id)
 ```
 
 ## Configuration Options
@@ -240,13 +273,13 @@ interface PrintOptions {
   pageSize?: 'A3' | 'A4' | 'A5' | 'Letter' | 'Legal' | 'Tabloid' | { width, height }
   orientation?: 'portrait' | 'landscape'
   
-  // Margins (number = mm, or use '1in', '2cm', etc.)
-  margin?: number | { top, right, bottom, left }
+  // Margins (number = mm, or a CSS length like '1in', '2cm'), all sides or per side
+  margin?: number | string | { top, right, bottom, left }
   
-  // Header/Footer (string or function)
+  // Header/Footer (HTML template string or function returning HTML)
   header?: string | ((info: PageInfo) => string)
   footer?: string | ((info: PageInfo) => string)
-  // Placeholders: {page}, {pages}, {title}, {date}, {time}
+  // Placeholders: {page}, {pages}, {title}, {date}, {time} ({title} is HTML-escaped)
   
   // Styling
   styles?: string | string[]      // Custom CSS
@@ -266,6 +299,23 @@ interface PrintOptions {
   onProgress?: (percent: number) => void  // PDF export only
 }
 ```
+
+## Security
+
+The print document is rendered in a hidden same-origin iframe, so anything that
+runs there runs with your page's privileges. PrintKit therefore:
+
+- sanitizes `printHTML()` / `printURL()` content and `PDFExporter.downloadHTML()`
+  input (removes `<script>`, `<iframe>`, `<object>`, `<embed>`, `<base>`,
+  `<meta>`, `on*` handlers and `javascript:` URLs); `sanitizeHTML()` is exported
+  for your own use,
+- HTML-escapes the `title`, image URLs/alt text, table cells and style options,
+- strips `<script>` elements and inline handlers from printed page elements, so
+  your page scripts do not run a second time inside the print frame,
+- never copies the value of password or file inputs into the print document.
+
+`header`/`footer` templates and functions are HTML that you control: escape any
+user data you put into them yourself (the `{title}` placeholder is escaped for you).
 
 ## CSS Classes
 

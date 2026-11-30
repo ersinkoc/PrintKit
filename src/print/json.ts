@@ -1,6 +1,7 @@
 import type { PrintJSONOptions } from '../types'
 import { createPrintError } from '../errors'
 import { buildPrintDocument, buildPrintHTML, printContent } from './element'
+import { escapeHTML } from '../utils/escape'
 
 /**
  * Syntax highlighting colors
@@ -15,23 +16,11 @@ const SYNTAX_COLORS = {
 }
 
 /**
- * Escapes HTML special characters
- */
-function escapeHTML(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;')
-}
-
-/**
  * Applies syntax highlighting to a JSON string
  */
 export function syntaxHighlightJSON(json: string): string {
   return json.replace(
-    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g,
     (match) => {
       let color = SYNTAX_COLORS.number
 
@@ -60,11 +49,17 @@ export function syntaxHighlightJSON(json: string): string {
  * Formats JSON with proper indentation
  */
 export function formatJSON(data: unknown, indent = 2): string {
+  let json: string | undefined
   try {
-    return JSON.stringify(data, null, indent)
+    json = JSON.stringify(data, null, indent)
   } catch {
     throw createPrintError('UNKNOWN', 'Failed to stringify JSON data')
   }
+  // JSON.stringify returns undefined for functions, symbols and undefined
+  if (json === undefined) {
+    throw createPrintError('UNKNOWN', 'Data cannot be represented as JSON')
+  }
+  return json
 }
 
 /**

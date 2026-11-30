@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
-import React, { createRef } from 'react'
+import { createRef } from 'react'
 import { Printable, PrintableRef } from '../../../../../src/adapters/react/components/Printable'
 import { PrintProvider } from '../../../../../src/adapters/react/provider'
 

@@ -7,7 +7,6 @@ import {
   getPageDimensionsFromOptions,
   DEFAULT_PRINT_OPTIONS,
 } from '../../../src/print/element'
-import { PrintError } from '../../../src/errors'
 
 describe('element printing utilities', () => {
   let container: HTMLDivElement
@@ -177,7 +176,7 @@ describe('element printing utilities', () => {
       
       try {
         await printContent(html, { onError })
-      } catch (e) {
+      } catch {
         // Expected
       }
       

@@ -1,18 +1,7 @@
 import type { TableData, PrintTableOptions } from '../types'
 import { createPrintError } from '../errors'
 import { buildPrintDocument, buildPrintHTML, printContent } from './element'
-
-/**
- * Escapes HTML special characters
- */
-function escapeHTML(str: string | number): string {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;')
-}
+import { escapeHTML } from '../utils/escape'
 
 /**
  * Validates table data
@@ -44,12 +33,12 @@ export function buildTableHeader(
   const cells = headers
     .map(
       (header) =>
-        `<th style="${cellStyles}">${escapeHTML(header)}</th>`
+        `<th style="${escapeHTML(cellStyles)}">${escapeHTML(header)}</th>`
     )
     .join('')
 
   return `
-    <thead style="${headerStyles}">
+    <thead style="${escapeHTML(headerStyles)}">
       <tr>${cells}</tr>
     </thead>
   `
@@ -69,7 +58,7 @@ export function buildTableRow(
   const rowStyle = isStriped ? 'background-color: #f9f9f9;' : ''
 
   const cellsHTML = cells
-    .map((cell) => `<td style="${cellStyles}">${escapeHTML(cell)}</td>`)
+    .map((cell) => `<td style="${escapeHTML(cellStyles)}">${escapeHTML(cell ?? '')}</td>`)
     .join('')
 
   return `<tr style="${rowStyle}">${cellsHTML}</tr>`
@@ -111,7 +100,7 @@ export function buildTableHTML(
     <table class="print-table" style="
       width: 100%;
       ${borderStyle}
-      ${tableStyles}
+      ${escapeHTML(tableStyles)}
     ">
       ${captionHTML}
       ${buildTableHeader(data.headers, options)}

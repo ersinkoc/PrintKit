@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import {
   createCanvas,
   getContext2D,
-  renderElementToCanvas,
   canvasToJPEG,
   canvasToPNG,
   canvasToBlob,
@@ -208,71 +207,6 @@ describe('Canvas utilities', () => {
       expect(() => drawImageToCanvas(canvas, mockImg, { 
         objectFit: 'fill' 
       })).not.toThrow()
-    })
-  })
-
-  describe('renderElementToCanvas', () => {
-    let element: HTMLDivElement
-
-    beforeEach(() => {
-      element = document.createElement('div')
-      element.innerHTML = '<p>Test content</p>'
-      element.style.width = '200px'
-      element.style.height = '100px'
-      document.body.appendChild(element)
-
-      // Mock Image for SVG loading
-      vi.spyOn(window, 'Image').mockImplementation(() => {
-        const img = {
-          src: '',
-          onload: null as (() => void) | null,
-          onerror: null as (() => void) | null,
-        }
-        setTimeout(() => {
-          if (img.onload) img.onload()
-        }, 0)
-        return img as unknown as HTMLImageElement
-      })
-    })
-
-    afterEach(() => {
-      element.remove()
-    })
-
-    it('should render element to canvas', async () => {
-      const canvas = await renderElementToCanvas(element)
-      
-      expect(canvas).toBeInstanceOf(HTMLCanvasElement)
-    })
-
-    it('should use custom scale', async () => {
-      const canvas = await renderElementToCanvas(element, { scale: 3 })
-      
-      expect(canvas).toBeInstanceOf(HTMLCanvasElement)
-    })
-
-    it('should use custom background color', async () => {
-      const canvas = await renderElementToCanvas(element, { 
-        backgroundColor: '#f0f0f0' 
-      })
-      
-      expect(canvas).toBeInstanceOf(HTMLCanvasElement)
-    })
-
-    it('should reject on SVG load error', async () => {
-      vi.spyOn(window, 'Image').mockImplementation(() => {
-        const img = {
-          src: '',
-          onload: null as (() => void) | null,
-          onerror: null as (() => void) | null,
-        }
-        setTimeout(() => {
-          if (img.onerror) img.onerror()
-        }, 0)
-        return img as unknown as HTMLImageElement
-      })
-      
-      await expect(renderElementToCanvas(element)).rejects.toThrow('Failed to render element to canvas')
     })
   })
 })

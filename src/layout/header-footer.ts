@@ -1,4 +1,5 @@
 import type { PageInfo, HeaderFooterFn } from '../types'
+import { escapeHTML } from '../utils/escape'
 
 /**
  * Creates a PageInfo object
@@ -44,7 +45,8 @@ export function renderHeaderFooter(
     return template(info)
   }
 
-  return replacePlaceholders(template, info)
+  // Templates are HTML; the substituted title is text and must not become markup
+  return replacePlaceholders(template, { ...info, title: escapeHTML(info.title) })
 }
 
 /**
