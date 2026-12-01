@@ -3,6 +3,8 @@ import { renderHook, act } from '@testing-library/react'
 import React from 'react'
 import { usePrint } from '../../../../../src/adapters/react/hooks/usePrint'
 import { PrintProvider } from '../../../../../src/adapters/react/provider'
+import { createPrinter } from '../../../../../src/core/printer'
+import { PrintError } from '../../../../../src/errors'
 
 describe('usePrint hook', () => {
   let container: HTMLDivElement
@@ -294,5 +296,62 @@ describe('usePrint hook', () => {
     
     expect(result.current.error).not.toBeNull()
     expect(result.current.error?.code).toBeDefined()
+  })
+
+  describe('error normalization and teardown', () => {
+    const methods = [
+      ['print', (r: ReturnType<typeof usePrint>) => r.print('#test-content')],
+      ['printHTML', (r: ReturnType<typeof usePrint>) => r.printHTML('<p>x</p>')],
+      ['printURL', (r: ReturnType<typeof usePrint>) => r.printURL('/page.html')],
+    ] as const
+
+    // The printer class is internal: reach its methods through an instance.
+    const printerPrototype = Object.getPrototypeOf(createPrinter()) as Record<string, () => Promise<void>>
+
+    for (const [method, call] of methods) {
+      it(`${method}: wraps a thrown Error in an UNKNOWN PrintError with its message`, async () => {
+        const spy = vi.spyOn(printerPrototype, method).mockRejectedValue(new Error('boom'))
+        try {
+          const { result } = renderHook(() => usePrint())
+          let thrown: unknown
+          await act(async () => {
+            await call(result.current).catch((e: unknown) => {
+              thrown = e
+            })
+          })
+          expect(thrown).toBeInstanceOf(PrintError)
+          expect(thrown).toMatchObject({ code: 'UNKNOWN', message: 'boom' })
+          expect(result.current.error).toBe(thrown)
+        } finally {
+          spy.mockRestore()
+        }
+      })
+
+      it(`${method}: reports a non-Error rejection as an unknown error`, async () => {
+        const spy = vi.spyOn(printerPrototype, method).mockRejectedValue('not an error')
+        try {
+          const { result } = renderHook(() => usePrint())
+          await act(async () => {
+            await call(result.current).catch(() => undefined)
+          })
+          expect(result.current.error).toMatchObject({ code: 'UNKNOWN', message: 'Unknown error' })
+        } finally {
+          spy.mockRestore()
+        }
+      })
+
+      it(`${method}: does nothing after unmount (printer destroyed)`, async () => {
+        const spy = vi.spyOn(printerPrototype, method)
+        try {
+          const { result, unmount } = renderHook(() => usePrint())
+          const current = result.current
+          unmount()
+          await expect(call(current)).resolves.toBeUndefined()
+          expect(spy).not.toHaveBeenCalled()
+        } finally {
+          spy.mockRestore()
+        }
+      })
+    }
   })
 })

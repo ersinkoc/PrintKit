@@ -282,10 +282,16 @@ describe('PDFExporter', () => {
     })
 
     it('downloads a PDF file and removes the link', async () => {
-      await createPDFExporter().download(container, 'test.pdf')
-      expect(clicks).toEqual([{ href: expect.any(String), download: 'test.pdf' }])
-      expect(document.querySelectorAll('a').length).toBe(0)
-      expect(URL.revokeObjectURL).toHaveBeenCalled()
+      // The environment may provide a real URL.revokeObjectURL (not the setup mock).
+      const revoke = vi.spyOn(URL, 'revokeObjectURL')
+      try {
+        await createPDFExporter().download(container, 'test.pdf')
+        expect(clicks).toEqual([{ href: expect.any(String), download: 'test.pdf' }])
+        expect(document.querySelectorAll('a').length).toBe(0)
+        expect(revoke).toHaveBeenCalled()
+      } finally {
+        revoke.mockRestore()
+      }
     })
 
     it('adds the .pdf extension when missing', async () => {

@@ -591,4 +591,108 @@ describe('PrintPreview', () => {
       }
     })
   })
+
+  describe('multi-page toolbar', () => {
+    const toolbarButton = (text: string) =>
+      Array.from(document.querySelectorAll('.printkit-preview-toolbar button')).find(
+        (button) => button.textContent === text
+      ) as HTMLButtonElement
+
+    beforeEach(() => {
+      // jsdom has no layout: give each rendered page the height of three A4 pages.
+      Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
+        configurable: true,
+        get(this: HTMLElement) {
+          return this.classList.contains('printkit-page') ? 3000 : 0
+        },
+      })
+    })
+
+    afterEach(() => {
+      delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight
+    })
+
+    it('navigates pages with the Prev/Next buttons and the arrow keys', () => {
+      const preview = createPrintPreview('#test-content')
+      preview.open()
+      expect(preview.getTotalPages()).toBe(3)
+      const pageInfo = () => document.querySelector('.printkit-page-info')?.textContent
+
+      toolbarButton('Next >').click()
+      expect(preview.getCurrentPage()).toBe(2)
+      expect(pageInfo()).toBe('Page 2 of 3')
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+      expect(preview.getCurrentPage()).toBe(3)
+      toolbarButton('Next >').click()
+      expect(preview.getCurrentPage()).toBe(3)
+
+      toolbarButton('< Prev').click()
+      expect(preview.getCurrentPage()).toBe(2)
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }))
+      expect(preview.getCurrentPage()).toBe(1)
+      toolbarButton('< Prev').click()
+      expect(preview.getCurrentPage()).toBe(1)
+      preview.destroy()
+    })
+
+    it('zooms with the toolbar buttons and closes with the Close button', () => {
+      const onClose = vi.fn()
+      const preview = createPrintPreview('#test-content', { onClose })
+      preview.open()
+
+      toolbarButton('+').click()
+      expect(preview.getZoom()).toBeGreaterThan(100)
+      expect(document.querySelector('.printkit-zoom-level')?.textContent).toBe(`${preview.getZoom()}%`)
+      toolbarButton('-').click()
+      expect(preview.getZoom()).toBe(100)
+      toolbarButton('-').click()
+      expect(preview.getZoom()).toBeLessThan(100)
+      toolbarButton('Reset').click()
+      expect(preview.getZoom()).toBe(100)
+
+      toolbarButton('Close').click()
+      expect(preview.isOpen()).toBe(false)
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('toolbar without optional controls', () => {
+    it('renders only the print button when the other controls are off', () => {
+      const preview = createPrintPreview('#test-content', {
+        toolbar: { navigation: false, zoom: false, download: false, close: false, print: undefined },
+      })
+      preview.open()
+
+      const buttons = Array.from(document.querySelectorAll('.printkit-preview-toolbar button')).map(
+        (button) => button.textContent
+      )
+      expect(buttons).toEqual(['Print'])
+      expect(document.querySelector('.printkit-page-info')).toBeNull()
+      expect(document.querySelector('.printkit-zoom-level')).toBeNull()
+      preview.destroy()
+    })
+  })
+
+  describe('before open', () => {
+    it('keeps zoom and page state without a rendered modal', () => {
+      const preview = createPrintPreview('#test-content')
+      preview.zoomIn()
+      expect(preview.getZoom()).toBeGreaterThan(100)
+      preview.goToPage(1)
+      expect(preview.getCurrentPage()).toBe(1)
+      expect(preview.isOpen()).toBe(false)
+    })
+  })
+
+  describe('zoom keys without a modifier', () => {
+    it('ignores +, = and - unless Ctrl or Cmd is held', () => {
+      const preview = createPrintPreview('#test-content')
+      preview.open()
+      for (const key of ['+', '=', '-']) {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key }))
+      }
+      expect(preview.getZoom()).toBe(100)
+      preview.destroy()
+    })
+  })
 })

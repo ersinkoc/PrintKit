@@ -16,7 +16,6 @@ export default defineConfig({
         'src/**/index.ts',
         'src/adapters/react/index.ts',
       ],
-      all: true,
       thresholds: {
         statements: 98.5,
         branches: 93,

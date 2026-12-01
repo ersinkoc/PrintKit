@@ -41,7 +41,10 @@ if (typeof window !== 'undefined') {
 
   // Mock iframe print and load behavior
   const originalCreateElement = document.createElement.bind(document)
-  vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
+  // A plain wrapper, not a spy: since vitest 3, vi.spyOn on an existing spy
+  // returns that same spy, so tests that spy on createElement themselves would
+  // replace (and on restore, remove) this iframe mock instead of layering on it.
+  document.createElement = ((tagName: string) => {
     const element = originalCreateElement(tagName)
   
     if (tagName.toLowerCase() === 'iframe') {
@@ -84,7 +87,7 @@ if (typeof window !== 'undefined') {
     }
   
     return element
-  })
+  }) as typeof document.createElement
 
   // Mock matchMedia
   Object.defineProperty(window, 'matchMedia', {

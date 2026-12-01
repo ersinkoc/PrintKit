@@ -220,5 +220,31 @@ describe('Printer', () => {
       window.print = originalPrint
       consoleSpy.mockRestore()
     })
+
+    it('rejects every print method with PRINT_NOT_SUPPORTED', async () => {
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const originalPrint = window.print
+      // @ts-expect-error - testing non-function print
+      window.print = undefined
+
+      try {
+        const printer = createPrinter()
+        const calls = [
+          () => printer.print(document.body),
+          () => printer.printHTML('<p>x</p>'),
+          () => printer.printURL('/page.html'),
+          () => printer.printImage('/image.png'),
+          () => printer.printImages(['/image.png']),
+          () => printer.printJSON({ a: 1 }),
+          () => printer.printTable({ headers: ['A'], rows: [['1']] }),
+        ]
+        for (const call of calls) {
+          await expect(call()).rejects.toMatchObject({ name: 'PrintError', code: 'PRINT_NOT_SUPPORTED' })
+        }
+      } finally {
+        window.print = originalPrint
+        consoleSpy.mockRestore()
+      }
+    })
   })
 })

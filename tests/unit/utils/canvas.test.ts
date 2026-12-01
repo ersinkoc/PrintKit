@@ -45,7 +45,7 @@ describe('Canvas utilities', () => {
 
     it('should throw if context is not available', () => {
       const canvas = createCanvas(100, 100)
-      vi.spyOn(canvas, 'getContext').mockReturnValue(null)
+      vi.spyOn(canvas, 'getContext').mockReturnValueOnce(null)
       
       expect(() => getContext2D(canvas)).toThrow('Cannot get canvas 2D context')
     })
@@ -103,7 +103,7 @@ describe('Canvas utilities', () => {
 
   describe('loadImage', () => {
     it('should load image from URL', async () => {
-      vi.spyOn(window, 'Image').mockImplementation(() => {
+      vi.spyOn(window, 'Image').mockImplementation(function () {
         const img = {
           src: '',
           onload: null as (() => void) | null,
@@ -122,7 +122,7 @@ describe('Canvas utilities', () => {
     })
 
     it('should reject on image load error', async () => {
-      vi.spyOn(window, 'Image').mockImplementation(() => {
+      vi.spyOn(window, 'Image').mockImplementation(function () {
         const img = {
           src: '',
           onload: null as (() => void) | null,
@@ -140,7 +140,7 @@ describe('Canvas utilities', () => {
 
     it('should set crossOrigin attribute', async () => {
       let setCrossOrigin = ''
-      vi.spyOn(window, 'Image').mockImplementation(() => {
+      vi.spyOn(window, 'Image').mockImplementation(function () {
         const img = {
           src: '',
           onload: null as (() => void) | null,
