@@ -1,10 +1,11 @@
 import { vi, afterEach } from 'vitest'
+import type * as SnapshotModule from '../src/utils/snapshot'
 
 // jsdom cannot rasterize HTML (SVG images never load), so PDF page rendering
 // returns one blank page canvas everywhere except in snapshot.test.ts, which
 // tests the real module with a stubbed Image.
 vi.mock('../src/utils/snapshot', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../src/utils/snapshot')>()
+  const actual = await importOriginal<typeof SnapshotModule>()
   const blankPages = vi.fn(async () => {
     const canvas = document.createElement('canvas')
     canvas.width = 10
@@ -87,7 +88,7 @@ if (typeof window !== 'undefined') {
     }
   
     return element
-  }) as typeof document.createElement
+  })
 
   // Mock matchMedia
   Object.defineProperty(window, 'matchMedia', {

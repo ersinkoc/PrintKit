@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import type { ReactNode, CSSProperties } from 'react'
 import { PRINT_HIDE_CLASS } from '../../../styles/default'
 

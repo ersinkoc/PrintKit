@@ -110,7 +110,7 @@ class PrinterImpl implements Printer {
     }
 
     const mergedOptions = mergeOptions(this.defaultOptions, options)
-    await printJSON(data, mergedOptions as PrintJSONOptions)
+    await printJSON(data, mergedOptions)
   }
 
   /**
@@ -122,7 +122,7 @@ class PrinterImpl implements Printer {
     }
 
     const mergedOptions = mergeOptions(this.defaultOptions, options)
-    await printTable(data, mergedOptions as PrintTableOptions)
+    await printTable(data, mergedOptions)
   }
 
   /**

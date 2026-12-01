@@ -185,7 +185,7 @@ describe('URL printing', () => {
       
       vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
         if (tag === 'iframe') {
-          return mockIframe as unknown as HTMLIFrameElement
+          return mockIframe
         }
         return document.createElement(tag)
       })

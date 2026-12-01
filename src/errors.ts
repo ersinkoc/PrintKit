@@ -7,7 +7,7 @@ export class PrintError extends Error implements IPrintError {
   public readonly code: PrintErrorCode
   public readonly target?: PrintTarget | undefined
 
-  constructor(code: PrintErrorCode, message: string, target?: PrintTarget | undefined) {
+  constructor(code: PrintErrorCode, message: string, target?: PrintTarget) {
     super(message)
     this.name = 'PrintError'
     this.code = code

@@ -55,7 +55,8 @@ export function resolveTargetOrThrow(target: PrintTarget): HTMLElement[] {
       typeof target === 'string'
         ? target
         : Array.isArray(target)
-          ? target.join(', ')
+          ? // eslint-disable-next-line @typescript-eslint/no-base-to-string -- message lists what was passed; an unresolved element array is rare and kept as-is
+            target.join(', ')
           : 'element'
     throw createPrintError('ELEMENT_NOT_FOUND', selector, target)
   }

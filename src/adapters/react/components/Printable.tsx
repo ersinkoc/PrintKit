@@ -1,4 +1,5 @@
-import React, { useRef, forwardRef, useImperativeHandle } from 'react'
+import type React from 'react'
+import { useRef, forwardRef, useImperativeHandle } from 'react'
 import type { ReactNode, CSSProperties, Ref } from 'react'
 import type { PrintOptions } from '../../../types'
 import { usePrint } from '../hooks/usePrint'

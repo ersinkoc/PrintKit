@@ -73,7 +73,7 @@ describe('PrintButton component', () => {
       await new Promise(resolve => setTimeout(resolve, 50))
     })
     
-    const button = screen.getByText('Print') as HTMLButtonElement
+    const button = screen.getByText<HTMLButtonElement>('Print')
     expect(button.disabled).toBe(false)
   })
 
@@ -212,7 +212,7 @@ describe('PrintButton component', () => {
         <PrintButton
           target="#print-target"
           render={({ print, isPrinting }) => (
-            <button onClick={print} disabled={isPrinting}>
+            <button onClick={() => void print()} disabled={isPrinting}>
               Custom Button
             </button>
           )}
@@ -230,7 +230,7 @@ describe('PrintButton component', () => {
       </PrintProvider>
     )
     
-    const button = screen.getByText('Print') as HTMLButtonElement
+    const button = screen.getByText<HTMLButtonElement>('Print')
     expect(button.disabled).toBe(true)
   })
 
@@ -296,7 +296,7 @@ describe('PrintButton component', () => {
           target="#print-target"
           render={({ print, isPrinting, error }) => (
             <div>
-              <button onClick={() => { printFn(); print(); }} data-testid="custom-btn">
+              <button onClick={() => { printFn(); void print(); }} data-testid="custom-btn">
                 {isPrinting ? 'Printing...' : 'Custom Print'}
               </button>
               {error && <span data-testid="error">{error.message}</span>}
@@ -327,7 +327,7 @@ describe('PrintButton component', () => {
       <PrintProvider>
         <PrintButton
           render={({ print, isPrinting }) => (
-            <button onClick={print} data-testid="no-target-btn">
+            <button onClick={() => void print()} data-testid="no-target-btn">
               {isPrinting ? 'Printing...' : 'Print'}
             </button>
           )}

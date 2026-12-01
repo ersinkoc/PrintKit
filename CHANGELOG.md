@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `@types/react` (`>=17.0.0`) is declared as an optional peer dependency: the
+  declarations of `@oxog/printkit/react` import `react`, so TypeScript users of
+  the React adapter need it. npm does not install optional peers, and the
+  package's runtime is unchanged.
+- `engines.node` is written as `>=18` (was `>=18.0.0`; same range).
+- Type declarations: the optional `options` parameters of `printImage()`,
+  `printImages()`, `download()`, `downloadHTML()` and the `target` parameter of
+  the `PrintError` constructor are declared `options?: T` instead of
+  `options?: T | undefined` (the same type; an optional parameter always admits
+  `undefined`).
+- Tooling: adopted oxog-standard (ESLint 10 with typescript-eslint type-checked
+  rules, TypeScript 5.9, tsup 8.5, publint and Are The Types Wrong in
+  `test:package`, managed CI and tag-triggered npm Trusted Publishing). Lint
+  fixes in the sources do not change behaviour: `PrintButton` wraps its async
+  click handler (`onClick={(e) => { void handleClick(e) }}`), and type-only
+  imports and redundant type assertions were cleaned up. The built JavaScript is
+  otherwise unchanged apart from minifier identifier names and chunk file hashes.
+
 ## [1.1.1] - 2026-12-01
 
 ### Security

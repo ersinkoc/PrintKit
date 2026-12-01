@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import React from 'react'
+import type React from 'react'
 import { usePrint } from '../../../../../src/adapters/react/hooks/usePrint'
 import { PrintProvider } from '../../../../../src/adapters/react/provider'
 import { createPrinter } from '../../../../../src/core/printer'

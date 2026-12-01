@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import {MutableRefObject } from 'react'
+import type { MutableRefObject } from 'react'
 import { usePrintPreview } from '../../../../../src/adapters/react/hooks/usePrintPreview'
 
 describe('usePrintPreview hook', () => {

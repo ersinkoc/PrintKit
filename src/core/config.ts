@@ -1,4 +1,4 @@
-import type { PrintOptions, PageSize, Orientation } from '../types'
+import type { PrintOptions } from '../types'
 
 /**
  * Default print options
@@ -10,8 +10,8 @@ export const DEFAULT_OPTIONS: Required<
   >
 > & { title: string } = {
   title: 'Print Document',
-  pageSize: 'A4' as PageSize,
-  orientation: 'portrait' as Orientation,
+  pageSize: 'A4',
+  orientation: 'portrait',
   copyStyles: true,
   removeAfterPrint: true,
   printBackground: true,

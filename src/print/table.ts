@@ -220,6 +220,7 @@ export function objectArrayToTableData(
       if (typeof value === 'object') {
         return JSON.stringify(value)
       }
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string -- objects are JSON-encoded above; only primitives and functions reach here
       return String(value)
     })
   )

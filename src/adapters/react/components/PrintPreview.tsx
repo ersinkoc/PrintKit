@@ -1,4 +1,5 @@
-import React, { useRef, useEffect } from 'react'
+import type React from 'react'
+import { useRef, useEffect } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import type { PreviewOptions, PrintTarget } from '../../../types'
 import { usePrintPreview } from '../hooks/usePrintPreview'

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
 import { createRef } from 'react'
-import { Printable, PrintableRef } from '../../../../../src/adapters/react/components/Printable'
+import { Printable, type PrintableRef } from '../../../../../src/adapters/react/components/Printable'
 import { PrintProvider } from '../../../../../src/adapters/react/provider'
 
 describe('Printable component', () => {

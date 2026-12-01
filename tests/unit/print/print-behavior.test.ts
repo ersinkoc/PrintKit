@@ -136,7 +136,7 @@ describe('printing behavior', () => {
     it('removes the iframe when the document cannot be written', async () => {
       const createElement = document.createElement
       const spy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
-        const el = createElement.call(document, tag) as HTMLElement
+        const el = createElement.call<Document, [string], HTMLElement>(document, tag)
         if (tag === 'iframe') {
           Object.defineProperty(el, 'contentDocument', { value: null })
           Object.defineProperty(el, 'contentWindow', { value: null })
@@ -154,7 +154,7 @@ describe('printing behavior', () => {
     it('removes the iframe when loading times out', async () => {
       const createElement = document.createElement
       const spy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
-        const el = createElement.call(document, tag) as HTMLElement
+        const el = createElement.call<Document, [string], HTMLElement>(document, tag)
         if (tag === 'iframe') {
           // Never fires load
           Object.defineProperty(el, 'onload', { set: () => undefined, get: () => null })
@@ -218,7 +218,7 @@ describe('printing behavior', () => {
         globalThis.fetch = vi.fn().mockResolvedValue({
           ok: true,
           text: () => Promise.resolve('<!DOCTYPE html><html><body><p>x</p></body></html>'),
-        }) as unknown as typeof fetch
+        })
         // The browser's print() throws inside the print frame
         const createElement = document.createElement
         const spy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
@@ -248,7 +248,7 @@ describe('printing behavior', () => {
                 '<link rel="icon" href="/favicon.ico"><style>h1{color:red}</style></head>' +
                 '<body><h1>Report</h1><script>evil()</script></body></html>'
             ),
-        }) as unknown as typeof fetch
+        })
 
         await printURL('/reports/q1.html', { removeAfterPrint: false, copyStyles: false })
         const html = takePrintedHTML()

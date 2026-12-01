@@ -6,7 +6,7 @@ import { PrintButton, PrintPreview, usePrintPreview } from '../../src/adapters/r
 // The exported PrintError class can annotate onError (its `target` is optional like the interface's)
 createPrinter({ onError: (error: PrintError) => console.log(error.code) })
 const _shape: PrintErrorShape = new PrintError('UNKNOWN', 'x')
-export const _asClass: PrintError = _shape as PrintErrorShape
+export const _asClass: PrintError = _shape
 
 export function RefConsumer() {
   // React 19's useRef(null) returns RefObject<T | null>; the props accept it

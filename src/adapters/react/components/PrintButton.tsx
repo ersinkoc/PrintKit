@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import type { ReactNode, ButtonHTMLAttributes, RefObject } from 'react'
 import type { PrintOptions, PrintTarget } from '../../../types'
 import { usePrint } from '../hooks/usePrint'
@@ -114,7 +114,9 @@ export function PrintButton({
   return (
     <button
       {...buttonProps}
-      onClick={handleClick}
+      onClick={(e) => {
+        void handleClick(e)
+      }}
       disabled={disabled ?? isPrinting}
     >
       {children}

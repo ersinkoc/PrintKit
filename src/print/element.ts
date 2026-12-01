@@ -15,7 +15,7 @@ import { buildStyleTag, buildLinkTags, combineStyles } from '../styles/inject'
 import { buildCopiedStylesHTML } from '../styles/copy'
 import { getAllDefaultStyles } from '../styles/default'
 import { escapeHTML } from '../utils/escape'
-import type { PrintTarget, PrintError } from '../types'
+import type { PrintTarget } from '../types'
 import { wrapError } from '../errors'
 
 const reportedErrors = new WeakSet<object>()
@@ -31,7 +31,7 @@ export function reportError(error: unknown, options: PrintOptions): void {
     return
   }
   if (key) reportedErrors.add(key)
-  options.onError(wrapError(error) as PrintError)
+  options.onError(wrapError(error))
 }
 
 /**

@@ -2,12 +2,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createPrinter } from '../../../src/core/printer'
 import { sanitizeHTML } from '../../../src/utils/dom'
 import { findActiveContent, takePrintedHTML } from '../../helpers'
+import type * as CanvasModule from '../../../src/utils/canvas'
 
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
 vi.mock('../../../src/utils/canvas', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../src/utils/canvas')>()
+  const actual = await importOriginal<typeof CanvasModule>()
   // jsdom never loads images; printImage pre-loads its source first
   return { ...actual, loadImage: vi.fn(async () => document.createElement('img')) }
 })

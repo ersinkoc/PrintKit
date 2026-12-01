@@ -94,11 +94,11 @@ export interface Printer {
   printURL(url: string, options?: PrintOptions): Promise<void>
   printImage(
     src: string | HTMLImageElement,
-    options?: PrintOptions | undefined
+    options?: PrintOptions
   ): Promise<void>
   printImages(
     sources: (string | HTMLImageElement)[],
-    options?: PrintOptions | undefined
+    options?: PrintOptions
   ): Promise<void>
   printJSON(data: unknown, options?: PrintJSONOptions): Promise<void>
   printTable(data: TableData, options?: PrintTableOptions): Promise<void>
@@ -194,12 +194,12 @@ export interface PDFExporter {
   download(
     target: PrintTarget,
     filename: string,
-    options?: PDFOptions | undefined
+    options?: PDFOptions
   ): Promise<void>
   downloadHTML(
     html: string,
     filename: string,
-    options?: PDFOptions | undefined
+    options?: PDFOptions
   ): Promise<void>
 }
 

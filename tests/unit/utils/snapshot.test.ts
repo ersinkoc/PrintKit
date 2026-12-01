@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import type * as SnapshotModule from '../../../src/utils/snapshot'
 
 // tests/setup.ts replaces renderElementPages for the other suites; use the real one here
-const snapshot = await vi.importActual<typeof import('../../../src/utils/snapshot')>(
+const snapshot = await vi.importActual<typeof SnapshotModule>(
   '../../../src/utils/snapshot'
 )
 const { getContentBox, inlineComputedStyleTree, snapshotElement, renderElementPages, loadSVGImage, embedImages } =

@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { BREAK_BEFORE_CLASS } from '../../../layout/page-break'
 
 /**
