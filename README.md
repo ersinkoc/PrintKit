@@ -113,6 +113,12 @@ without CORS headers, web fonts (the system fallback font is used), CSS
 `::before`/`::after` content and CSS background images are not. Browsers that
 refuse to read back such canvases reject with a `PDF_EXPORT_FAILED` error.
 
+Several elements (`['#cover', '#report']`) are exported one after another, each
+starting on a new page. The `styles` option is applied to the exported content
+only (including its `@media print` rules), and `header`/`footer` are drawn on
+every page with the real `{page}` and `{pages}`. `styleSheets` is not used for
+PDF export.
+
 ## React Integration
 
 ```tsx
@@ -280,12 +286,18 @@ interface PrintOptions {
   header?: string | ((info: PageInfo) => string)
   footer?: string | ((info: PageInfo) => string)
   // Placeholders: {page}, {pages}, {title}, {date}, {time} ({title} is HTML-escaped)
+  // Printing: a string using {page}/{pages} is shown on every page with the real
+  // numbers via CSS @page margin boxes (as plain text) in Chromium 131+ (Chrome,
+  // Edge). Firefox and Safari do not support margin boxes: there it prints once
+  // and {page}/{pages} are left empty. Other templates print once, at the top or
+  // bottom of the document; functions get page 1 of 1. PDF export draws header
+  // and footer on every page with the real numbers.
   
   // Styling
   styles?: string | string[]      // Custom CSS
   styleSheets?: string[]          // External stylesheets
   copyStyles?: boolean            // Copy page styles (default: true)
-  printBackground?: boolean       // Print backgrounds (default: true)
+  printBackground?: boolean       // Print backgrounds (default: true); false removes them
   
   // Page breaks (CSS selectors)
   pageBreakBefore?: string        // e.g., '.chapter'
@@ -306,9 +318,14 @@ The print document is rendered in a hidden same-origin iframe, so anything that
 runs there runs with your page's privileges. PrintKit therefore:
 
 - sanitizes `printHTML()` / `printURL()` content and `PDFExporter.downloadHTML()`
-  input (removes `<script>`, `<iframe>`, `<object>`, `<embed>`, `<base>`,
-  `<meta>`, `on*` handlers and `javascript:` URLs); `sanitizeHTML()` is exported
-  for your own use,
+  input with an allow-list of HTML and SVG elements and attributes (no scripts,
+  frames, plugins, `<base>`, `<meta>`, MathML, SVG animation, `on*` handlers or
+  `javascript:` URLs), re-parsing its own output until it is stable to defeat
+  mutation XSS; `sanitizeHTML()` is exported for your own use. For untrusted
+  HTML, a dedicated sanitizer such as [DOMPurify](https://github.com/cure53/DOMPurify)
+  is still the better choice,
+- gives the print document a Content-Security-Policy (`script-src 'none'`),
+  so script cannot run in the print frame even if something slips through,
 - HTML-escapes the `title`, image URLs/alt text, table cells and style options,
 - strips `<script>` elements and inline handlers from printed page elements, so
   your page scripts do not run a second time inside the print frame,

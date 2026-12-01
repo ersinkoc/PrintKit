@@ -5,7 +5,7 @@ import type { PrintErrorCode, PrintTarget, PrintError as IPrintError } from './t
  */
 export class PrintError extends Error implements IPrintError {
   public readonly code: PrintErrorCode
-  public readonly target: PrintTarget | undefined
+  public readonly target?: PrintTarget | undefined
 
   constructor(code: PrintErrorCode, message: string, target?: PrintTarget | undefined) {
     super(message)

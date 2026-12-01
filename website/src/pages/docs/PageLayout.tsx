@@ -168,10 +168,14 @@ await printer.print('#content', {
         </p>
         <div className="mb-4 p-4 bg-amber-900/20 border border-amber-700/50 rounded-lg">
           <p className="text-amber-200 text-sm">
-            <strong>Note:</strong> the header is rendered once at the top of the printed document and the footer
-            once at its end; they are not repeated on every printed page, and the page placeholders currently
-            always resolve to 1 (<code>{'{page}'}</code> = 1, <code>{'{pages}'}</code> = 1).
-            Headers and footers are not used by PDF export.
+            <strong>Page numbers:</strong> a string template that uses <code>{'{page}'}</code> or
+            {' '}<code>{'{pages}'}</code> is printed in a CSS <code>@page</code> margin box, so it repeats on every
+            printed page with the real page number and count. Margin boxes are supported by Chromium 131+ (Chrome,
+            Edge, Opera); they hold text only, so markup in the template is reduced to its text, and they need a
+            page margin to show in (default 10mm). Firefox and Safari do not support margin boxes yet: there the
+            template is printed once and <code>{'{page}'}</code>/<code>{'{pages}'}</code> are left empty. Templates
+            without page numbers, and function templates, are printed once at the top (header) or end (footer) of
+            the document. PDF export draws the header and footer on every page with the real numbers.
           </p>
         </div>
 
@@ -192,7 +196,7 @@ await printer.print('#content', {
           <li><code className="text-slate-300">{'{title}'}</code> - Document title (HTML-escaped)</li>
           <li><code className="text-slate-300">{'{date}'}</code> - Current date (<code>toLocaleDateString()</code>)</li>
           <li><code className="text-slate-300">{'{time}'}</code> - Current time (<code>toLocaleTimeString()</code>)</li>
-          <li><code className="text-slate-300">{'{page}'}</code> / <code className="text-slate-300">{'{pages}'}</code> - Page number / count (currently always 1, see note above)</li>
+          <li><code className="text-slate-300">{'{page}'}</code> / <code className="text-slate-300">{'{pages}'}</code> - Page number / count (see the note above for browser support)</li>
         </ul>
         <CodeBlock 
           code={`await printer.print('#report', {
@@ -229,8 +233,8 @@ await printer.print('#content', {
           <h4 className="text-white font-medium mb-2">PageInfo Object</h4>
           <CodeBlock 
             code={`interface PageInfo {
-  pageNumber: number   // Currently always 1
-  totalPages: number   // Currently always 1
+  pageNumber: number   // Printing: always 1; PDF export: the real page number
+  totalPages: number   // Printing: always 1; PDF export: the real page count
   title: string        // Document title
   date: Date           // Current date/time
 }`}

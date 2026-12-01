@@ -16,12 +16,15 @@ export function takePrintedHTML(): string {
 
 /**
  * Parses printed HTML the way the browser will and lists anything that could
- * run script: script-like elements and on* attributes.
+ * run script: script-like elements and on* attributes. The print document's
+ * own Content-Security-Policy `<meta>` (first element of the head) is expected.
  */
 export function findActiveContent(html: string): string[] {
   const doc = new DOMParser().parseFromString(html, 'text/html')
   const found: string[] = []
+  const csp = doc.head.querySelector('meta[http-equiv="Content-Security-Policy"]')
   doc.querySelectorAll('script, iframe, object, embed, base, meta[http-equiv]').forEach((el) => {
+    if (el === csp && el.getAttribute('content') === "script-src 'none'; base-uri 'none'") return
     found.push(`<${el.localName}>`)
   })
   doc.querySelectorAll('*').forEach((el) => {

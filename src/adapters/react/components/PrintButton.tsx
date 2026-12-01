@@ -25,7 +25,7 @@ export interface PrintButtonProps
   /**
    * Reference to the target element
    */
-  targetRef?: RefObject<HTMLElement>
+  targetRef?: RefObject<HTMLElement | null>
   /**
    * Print options
    */

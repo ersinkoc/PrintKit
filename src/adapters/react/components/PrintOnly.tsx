@@ -21,7 +21,7 @@ export interface PrintOnlyProps {
   /**
    * HTML tag to use
    */
-  as?: keyof JSX.IntrinsicElements
+  as?: keyof React.JSX.IntrinsicElements
 }
 
 /**

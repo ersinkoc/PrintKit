@@ -1,7 +1,7 @@
 import type { PDFExporter, PDFOptions, PrintTarget, PDFMetadata } from '../types'
 import { resolveTargetOrThrow, createContainer, appendToBody, removeFromBody } from '../utils/dom'
 import { canvasToJPEG } from '../utils/canvas'
-import { renderElementPages } from '../utils/snapshot'
+import { renderDocumentPages } from '../utils/snapshot'
 import { sanitizeHTML } from '../utils/sanitize'
 import { isPDFSupported } from '../utils/detect'
 import { getPagePixelDimensions } from '../layout/page-size'
@@ -210,10 +210,6 @@ class PDFExporterImpl implements PDFExporter {
     }
 
     const elements = resolveTargetOrThrow(target)
-    const element = elements[0]
-    if (!element) {
-      throw createPrintError('ELEMENT_NOT_FOUND', 'No element found')
-    }
 
     const onProgress = options?.onProgress
     onProgress?.(0)
@@ -223,16 +219,24 @@ class PDFExporterImpl implements PDFExporter {
       options?.orientation ?? 'portrait'
     )
     const quality = options?.quality ?? 0.92
+    const styles = Array.isArray(options?.styles) ? options.styles.join('\n') : options?.styles
 
-    // Render the element page by page (multi-page content is split across pages)
+    // Render every element page by page: each element starts on a new page and
+    // long content is split across pages
     const pages: PDFPageImage[] = []
-    const canvases = await renderElementPages(
-      element,
+    const canvases = await renderDocumentPages(
+      elements,
       {
         pageWidth: pageSize.width,
         pageHeight: pageSize.height,
         margins: getMarginsInPixels(options?.margin),
         scale: options?.scale ?? 2,
+        styles,
+      },
+      {
+        header: options?.header,
+        footer: options?.footer,
+        title: options?.title ?? options?.metadata?.title,
       },
       (index, count) => {
         onProgress?.(Math.min(99, Math.round(((index + 1) / count) * 95)))

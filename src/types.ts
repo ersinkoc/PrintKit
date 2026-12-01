@@ -43,7 +43,21 @@ export interface PrintOptions {
   margin?: number | string | MarginOptions | undefined
 
   // Headers & footers
+  /**
+   * Header template (HTML string with `{title}`, `{date}`, `{time}`, `{page}`
+   * and `{pages}` placeholders) or a function returning HTML.
+   *
+   * When printing, a string with `{page}`/`{pages}` is shown on every page
+   * with the real numbers through CSS `@page` margin boxes (as text) in
+   * browsers that support them (Chromium 131+). In other browsers, and for
+   * templates without those placeholders or function templates, the header
+   * is printed once at the top of the document; `{page}`/`{pages}` are left
+   * empty and function templates receive page 1 of 1.
+   *
+   * PDF export draws it on every page with the real page number and count.
+   */
   header?: string | HeaderFooterFn | undefined
+  /** Footer template, see `header`. */
   footer?: string | HeaderFooterFn | undefined
 
   // Styling
@@ -58,6 +72,7 @@ export interface PrintOptions {
 
   // Behavior
   removeAfterPrint?: boolean | undefined
+  /** Print background colours and images (default true); false removes them from every element */
   printBackground?: boolean | undefined
 
   // Callbacks
@@ -271,6 +286,10 @@ export interface PrintTableOptions extends PrintOptions {
 export interface PrintJSONOptions extends PrintOptions {
   indent?: number | undefined
   syntaxHighlight?: boolean | undefined
+  /**
+   * @deprecated Has no effect: printed output cannot be collapsed. Accepted
+   * for compatibility and will be removed in the next major version.
+   */
   collapsible?: boolean | undefined
 }
 

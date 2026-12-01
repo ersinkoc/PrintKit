@@ -74,7 +74,7 @@ export interface UsePrintPreviewResult {
  * Hook for print preview functionality
  */
 export function usePrintPreview(
-  ref: RefObject<HTMLElement>,
+  ref: RefObject<HTMLElement | null>,
   options?: PreviewOptions
 ): UsePrintPreviewResult {
   const context = usePrintContextOptional()

@@ -237,4 +237,34 @@ describe('PrintPreview component', () => {
     
     expect(getByText('Preview')).toBeDefined()
   })
+
+  it('previews an HTMLElement passed as target', async () => {
+    const element = document.createElement('div')
+    element.innerHTML = '<p>Element target</p>'
+    document.body.appendChild(element)
+
+    const { getByText } = render(<PrintPreview target={element} trigger={<button>Preview</button>} />)
+    await act(async () => {
+      fireEvent.click(getByText('Preview'))
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+
+    expect(document.querySelector('.printkit-preview-modal')).not.toBeNull()
+    expect(document.querySelector('.printkit-page')?.textContent).toContain('Element target')
+    element.remove()
+  })
+
+  it('opens a controlled preview of an HTMLElement target on first render', async () => {
+    const element = document.createElement('div')
+    element.innerHTML = '<p>Controlled</p>'
+    document.body.appendChild(element)
+
+    await act(async () => {
+      render(<PrintPreview target={element} isOpen={true} />)
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+
+    expect(document.querySelector('.printkit-page')?.textContent).toContain('Controlled')
+    element.remove()
+  })
 })

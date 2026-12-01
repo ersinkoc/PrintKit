@@ -5,7 +5,7 @@ import { buildPageCSS, getPageDimensions } from '../layout/page-size'
 import { buildMarginCSS, normalizeMargins } from '../layout/margins'
 import { buildPageBreakCSS, buildPageBreakSelectorsCSS } from '../layout/page-break'
 import {
-  renderHeaderFooter,
+  renderPrintHeaderFooter,
   buildHeaderHTML,
   buildFooterHTML,
   buildHeaderFooterCSS,
@@ -52,6 +52,27 @@ export const DEFAULT_PRINT_OPTIONS: {
 }
 
 /**
+ * Removes background colours and images from every element
+ * (`printBackground: false`). The id selector outweighs class selectors of
+ * the page's own `!important` rules.
+ */
+const NO_BACKGROUND_CSS = `
+  :not(#printkit-no-background),
+  :not(#printkit-no-background)::before,
+  :not(#printkit-no-background)::after {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+`
+
+/**
+ * Content Security Policy of the print document: no script can run in it,
+ * even if markup slipped through sanitizing. Script the page runs on the
+ * print frame from outside (print(), event listeners) is not affected.
+ */
+export const PRINT_DOCUMENT_CSP = "script-src 'none'; base-uri 'none'"
+
+/**
  * Builds the complete print document
  */
 export function buildPrintDocument(
@@ -63,10 +84,12 @@ export function buildPrintDocument(
   const dimensions = getPageDimensions(pageSize, orientation)
   const margins = normalizeMargins(options.margin)
 
-  // Build header and footer
+  // Build header and footer. The print document is laid out by the browser,
+  // so page numbers are only known to CSS (see renderPrintHeaderFooter);
+  // function templates are called once with page 1 of 1.
   const pageInfo = createPageInfo(1, 1, options.title ?? 'Print Document')
-  const headerContent = renderHeaderFooter(options.header, pageInfo)
-  const footerContent = renderHeaderFooter(options.footer, pageInfo)
+  const header = renderPrintHeaderFooter(options.header, 'top-center', pageInfo)
+  const footer = renderPrintHeaderFooter(options.footer, 'bottom-center', pageInfo)
 
   // Collect all styles
   const allStyles = combineStyles([
@@ -80,15 +103,17 @@ export function buildPrintDocument(
       avoidBreakInside: options.avoidBreakInside,
     }),
     buildHeaderFooterCSS(),
-    options.printBackground ? '' : 'body { background: white !important; }',
+    header.css,
+    footer.css,
+    options.printBackground === false ? NO_BACKGROUND_CSS : '',
     Array.isArray(options.styles) ? options.styles.join('\n') : options.styles,
   ])
 
   return {
     content,
     styles: allStyles,
-    header: headerContent,
-    footer: footerContent,
+    header: header.html,
+    footer: footer.html,
     pageSize: dimensions,
     margins,
     title: options.title ?? 'Print Document',
@@ -107,6 +132,7 @@ export function buildPrintHTML(doc: PrintDocument, options: PrintOptions = {}): 
     <html>
       <head>
         <meta charset="utf-8">
+        <meta http-equiv="Content-Security-Policy" content="${PRINT_DOCUMENT_CSP}">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>${escapeHTML(doc.title)}</title>
         ${copiedStyles}

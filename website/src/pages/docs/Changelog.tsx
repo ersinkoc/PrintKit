@@ -6,13 +6,64 @@ export function Changelog() {
         All notable changes to PrintKit are documented here.
       </p>
 
+      {/* Version 1.1.1 */}
+      <div className="mb-12">
+        <div className="flex items-center gap-4 mb-4">
+          <h2 className="text-2xl font-semibold text-white">v1.1.1</h2>
+          <span className="px-3 py-1 bg-green-500/10 text-green-400 text-sm rounded-full border border-green-500/20">
+            Latest
+          </span>
+          <span className="text-slate-500 text-sm">December 1, 2026</span>
+        </div>
+
+        <div className="space-y-6">
+          <div>
+            <h3 className="text-lg font-medium text-red-400 mb-3 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-red-400"></span>
+              Security
+            </h3>
+            <ul className="space-y-2 text-slate-300 ml-4">
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">sanitizeHTML()</code> could be bypassed with mutation XSS (e.g. <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;math&gt;&lt;mtext&gt;&lt;table&gt;&lt;mglyph&gt;&lt;style&gt;&lt;img onerror&gt;</code>); it now uses an allow-list and re-sanitizes its output until stable, and the print document forbids script with a Content-Security-Policy</span>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-lg font-medium text-amber-400 mb-3 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+              Fixed
+            </h3>
+            <ul className="space-y-2 text-slate-300 ml-4">
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">{'{page}'}</code>/<code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">{'{pages}'}</code> were always 1; they now show the real numbers on every page via CSS <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">@page</code> margin boxes (Chromium 131+) and are left empty where unsupported</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span>PDF export now exports every element (each from a new page) and applies <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">styles</code>, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">header</code> and <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">footer</code></span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;PrintPreview target={'{element}'}&gt;</code> now previews the element</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span>Types: <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">onError: (e: PrintError) =&gt; …</code> compiles under <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">strict</code>; the React declarations compile with React 18 and React 19 types</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">printBackground: false</code> removes backgrounds from every element; <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">collapsible</code> is documented as having no effect</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       {/* Version 1.1.0 */}
       <div className="mb-12">
         <div className="flex items-center gap-4 mb-4">
           <h2 className="text-2xl font-semibold text-white">v1.1.0</h2>
-          <span className="px-3 py-1 bg-green-500/10 text-green-400 text-sm rounded-full border border-green-500/20">
-            Latest
-          </span>
           <span className="text-slate-500 text-sm">November 30, 2026</span>
         </div>
         

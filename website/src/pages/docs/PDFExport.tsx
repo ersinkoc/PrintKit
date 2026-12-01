@@ -11,10 +11,13 @@ export function PDFExport() {
         <p className="text-amber-200 text-sm">
           <strong>How it works:</strong> the element is laid out at the printable page width, captured with its
           computed styles and rasterized; each PDF page is a JPEG image, so text in the PDF is not selectable or
-          searchable. Content taller than one page is split across several pages. Only <code>pageSize</code>,
-          {' '}<code>orientation</code>, <code>margin</code>, <code>quality</code>, <code>scale</code>,
-          {' '}<code>metadata</code> and <code>onProgress</code> affect the PDF; print-only options such as
-          {' '}<code>header</code>, <code>footer</code> and <code>styles</code> are ignored.
+          searchable. Content taller than one page is split across several pages, and several target elements are
+          exported one after another, each starting on a new page. <code>pageSize</code>, <code>orientation</code>,
+          {' '}<code>margin</code>, <code>styles</code> (applied to the exported content only, including its
+          {' '}<code>@media print</code> rules), <code>header</code>/<code>footer</code> (drawn on every page with the
+          real <code>{'{page}'}</code>/<code>{'{pages}'}</code>), <code>title</code>, <code>quality</code>,
+          {' '}<code>scale</code>, <code>metadata</code> and <code>onProgress</code> affect the PDF; print-only options
+          such as <code>styleSheets</code>, <code>copyStyles</code> and page-break selectors are ignored.
         </p>
       </div>
 

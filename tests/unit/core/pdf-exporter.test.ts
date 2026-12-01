@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 // jsdom cannot rasterize HTML, so page rendering is replaced by fake page
 // canvases. The PDF assembly around it is real.
-const renderElementPages = vi.hoisted(() => vi.fn())
-vi.mock('../../../src/utils/snapshot', () => ({ renderElementPages }))
+const renderDocumentPages = vi.hoisted(() => vi.fn())
+vi.mock('../../../src/utils/snapshot', () => ({ renderDocumentPages }))
 
 import { createPDFExporter, createPDFDocument, encodePDFText } from '../../../src/core/pdf-exporter'
 import { PrintError } from '../../../src/errors'
@@ -43,8 +43,8 @@ describe('PDFExporter', () => {
   let container: HTMLDivElement
 
   beforeEach(() => {
-    renderElementPages.mockReset()
-    renderElementPages.mockImplementation(async () => [fakePage()])
+    renderDocumentPages.mockReset()
+    renderDocumentPages.mockImplementation(async () => [fakePage()])
     container = document.createElement('div')
     container.id = 'test-content'
     container.innerHTML = '<p>Test content for PDF</p>'
@@ -69,17 +69,44 @@ describe('PDFExporter', () => {
       expect(pdf).toContain(FAKE_JPEG)
       expect(pdf.trimEnd().endsWith('%%EOF')).toBe(true)
       expectValidXref(pdf)
-      expect(renderElementPages).toHaveBeenCalledWith(
-        container,
+      expect(renderDocumentPages).toHaveBeenCalledWith(
+        [container],
         expect.objectContaining({ pageWidth: 794, pageHeight: 1123, scale: 2 }),
+        expect.any(Object),
         expect.any(Function)
       )
     })
 
-    it('resolves selectors and uses the first element of an array', async () => {
+    it('resolves selectors and exports every element of an array', async () => {
+      const second = document.createElement('div')
+      document.body.appendChild(second)
       await createPDFExporter().toBlob('#test-content')
-      await createPDFExporter().toBlob([container])
-      expect(renderElementPages.mock.calls.map((c) => c[0])).toEqual([container, container])
+      await createPDFExporter().toBlob([container, second])
+      expect(renderDocumentPages.mock.calls.map((c) => c[0])).toEqual([[container], [container, second]])
+      second.remove()
+    })
+
+    it('passes the styles, header, footer and title to the renderer', async () => {
+      const footer = () => 'f'
+      await createPDFExporter().toBlob(container, {
+        styles: ['p { color: red }', 'h1 { color: blue }'],
+        header: 'Page {page} of {pages}',
+        footer,
+        title: 'Report',
+      })
+      expect(renderDocumentPages).toHaveBeenCalledWith(
+        [container],
+        expect.objectContaining({ styles: 'p { color: red }\nh1 { color: blue }' }),
+        { header: 'Page {page} of {pages}', footer, title: 'Report' },
+        expect.any(Function)
+      )
+      await createPDFExporter().toBlob(container, { styles: 'p{}', metadata: { title: 'Meta title' } })
+      expect(renderDocumentPages).toHaveBeenLastCalledWith(
+        [container],
+        expect.objectContaining({ styles: 'p{}' }),
+        expect.objectContaining({ title: 'Meta title' }),
+        expect.any(Function)
+      )
     })
 
     it('passes page size, orientation, margins and scale to the renderer', async () => {
@@ -89,20 +116,22 @@ describe('PDFExporter', () => {
         margin: { top: '1in', right: 0, bottom: '1in', left: 0 },
         scale: 1,
       })
-      expect(renderElementPages).toHaveBeenCalledWith(
-        container,
+      expect(renderDocumentPages).toHaveBeenCalledWith(
+        [container],
         {
           pageWidth: 1056,
           pageHeight: 816,
           margins: { top: 96, right: 0, bottom: 96, left: 0 },
           scale: 1,
+          styles: undefined,
         },
+        expect.any(Object),
         expect.any(Function)
       )
     })
 
     it('writes one PDF page per rendered page', async () => {
-      renderElementPages.mockImplementation(async () => [fakePage(), fakePage(), fakePage()])
+      renderDocumentPages.mockImplementation(async () => [fakePage(), fakePage(), fakePage()])
       const pdf = await blobText(await createPDFExporter().toBlob(container))
       expect(pdf).toContain('/Count 3')
       expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(3)
@@ -111,20 +140,20 @@ describe('PDFExporter', () => {
     })
 
     it('uses the canvas size as the image size', async () => {
-      renderElementPages.mockImplementation(async () => [fakePage(321, 654)])
+      renderDocumentPages.mockImplementation(async () => [fakePage(321, 654)])
       const pdf = await blobText(await createPDFExporter().toBlob(container))
       expect(pdf).toContain('/Width 321 /Height 654')
     })
 
     it('passes the JPEG quality to the canvas', async () => {
       const page = fakePage()
-      renderElementPages.mockImplementation(async () => [page])
+      renderDocumentPages.mockImplementation(async () => [page])
       await createPDFExporter().toBlob(container, { quality: 0.5 })
       expect(page.toDataURL).toHaveBeenCalledWith('image/jpeg', 0.5)
     })
 
     it('reports progress from 0 to 100', async () => {
-      renderElementPages.mockImplementation(async (_el, _layout, onPage: (i: number, n: number) => void) => {
+      renderDocumentPages.mockImplementation(async (_el, _layout, _options, onPage: (i: number, n: number) => void) => {
         onPage(0, 2)
         onPage(1, 2)
         return [fakePage(), fakePage()]
@@ -142,14 +171,14 @@ describe('PDFExporter', () => {
       page.toDataURL = vi.fn(() => {
         throw new Error('The canvas has been tainted')
       })
-      renderElementPages.mockImplementation(async () => [page])
+      renderDocumentPages.mockImplementation(async () => [page])
       await expect(createPDFExporter().toBlob(container)).rejects.toMatchObject({
         code: 'PDF_EXPORT_FAILED',
       })
     })
 
     it('fails when the browser cannot encode JPEG', async () => {
-      renderElementPages.mockImplementation(async () => [fakePage(10, 10, 'data:image/png;base64,')])
+      renderDocumentPages.mockImplementation(async () => [fakePage(10, 10, 'data:image/png;base64,')])
       await expect(createPDFExporter().toBlob(container)).rejects.toMatchObject({
         code: 'PDF_EXPORT_FAILED',
       })
@@ -269,7 +298,7 @@ describe('PDFExporter', () => {
       await createPDFExporter().downloadHTML('<h1>Title</h1><p>Content</p>', 'doc.pdf')
       expect(clicks[0]?.download).toBe('doc.pdf')
       expect(document.body.children.length).toBe(before)
-      const rendered = renderElementPages.mock.calls[0]?.[0] as HTMLElement
+      const rendered = (renderDocumentPages.mock.calls[0]?.[0] as HTMLElement[])[0] as HTMLElement
       expect(rendered.innerHTML).toBe('<h1>Title</h1><p>Content</p>')
     })
 
@@ -278,12 +307,12 @@ describe('PDFExporter', () => {
         '<p>ok</p><img src="data:," onerror="window.__pwned = 1"><script>window.__pwned = 2</script>',
         'doc.pdf'
       )
-      const rendered = renderElementPages.mock.calls[0]?.[0] as HTMLElement
+      const rendered = (renderDocumentPages.mock.calls[0]?.[0] as HTMLElement[])[0] as HTMLElement
       expect(rendered.innerHTML).toBe('<p>ok</p><img>')
     })
 
     it('removes the temporary container when export fails', async () => {
-      renderElementPages.mockRejectedValue(new Error('boom'))
+      renderDocumentPages.mockRejectedValue(new Error('boom'))
       const before = document.body.children.length
       await expect(createPDFExporter().downloadHTML('<p>x</p>', 'doc.pdf')).rejects.toThrow('boom')
       expect(document.body.children.length).toBe(before)

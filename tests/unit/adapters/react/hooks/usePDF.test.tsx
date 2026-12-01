@@ -6,7 +6,7 @@ import { PrintProvider } from '../../../../../src/adapters/react/provider'
 import { PrintError } from '../../../../../src/errors'
 import * as snapshot from '../../../../../src/utils/snapshot'
 
-const renderElementPages = vi.mocked(snapshot.renderElementPages)
+const renderDocumentPages = vi.mocked(snapshot.renderDocumentPages)
 
 describe('usePDF hook', () => {
   let container: HTMLDivElement
@@ -77,7 +77,7 @@ describe('usePDF hook', () => {
 
   it('tracks isExporting while an export runs', async () => {
     let release: (() => void) | undefined
-    renderElementPages.mockImplementationOnce(async () => {
+    renderDocumentPages.mockImplementationOnce(async () => {
       await new Promise<void>((resolve) => {
         release = resolve
       })
@@ -128,9 +128,10 @@ describe('usePDF hook', () => {
     await act(async () => {
       await result.current.toBlob(container)
     })
-    expect(renderElementPages).toHaveBeenLastCalledWith(
-      container,
+    expect(renderDocumentPages).toHaveBeenLastCalledWith(
+      [container],
       expect.objectContaining({ pageWidth: 1056, pageHeight: 816 }),
+      expect.any(Object),
       expect.any(Function)
     )
   })
@@ -161,8 +162,8 @@ describe('usePDF hook', () => {
   })
 
   it('wraps errors that are not PrintErrors', async () => {
-    renderElementPages.mockRejectedValueOnce(new Error('canvas exploded'))
-    renderElementPages.mockRejectedValueOnce('a string')
+    renderDocumentPages.mockRejectedValueOnce(new Error('canvas exploded'))
+    renderDocumentPages.mockRejectedValueOnce('a string')
     const { result } = renderHook(() => usePDF())
     await act(async () => {
       await expect(result.current.toBlob(container)).rejects.toMatchObject({

@@ -21,7 +21,7 @@ export interface NoPrintProps {
   /**
    * HTML tag to use
    */
-  as?: keyof JSX.IntrinsicElements
+  as?: keyof React.JSX.IntrinsicElements
 }
 
 /**

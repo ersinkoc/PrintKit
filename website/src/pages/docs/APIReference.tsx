@@ -196,8 +196,10 @@ await queue.printAll()  // jobs run one at a time, highest priority first`}
   downloadHTML(html: string, filename: string, options?: PDFOptions): Promise<void>
 }
 
-// Only the first element of the target is exported; long content
-// is split across pages. Pages are JPEG images of the rendered element.`}
+// Every element of the target is exported, each starting on a new page;
+// long content is split across pages. styles, header and footer apply
+// (header/footer on every page with the real {page}/{pages}).
+// Pages are JPEG images of the rendered content.`}
           language="typescript"
         />
       </section>
@@ -290,7 +292,7 @@ type QueueEvent =
   
   // Behavior
   removeAfterPrint?: boolean  // Remove the print iframe afterwards; default true
-  printBackground?: boolean   // default true; false forces a white body background
+  printBackground?: boolean   // default true; false removes all background colours/images
   
   // Callbacks
   onBeforePrint?: () => void | Promise<void>
@@ -327,8 +329,8 @@ type PageSize = PageSizeName | CustomSize`}
         <h3 className="text-xl font-medium text-white mb-3 mt-6">HeaderFooterFn</h3>
         <CodeBlock 
           code={`interface PageInfo {
-  pageNumber: number   // currently always 1
-  totalPages: number   // currently always 1
+  pageNumber: number   // printing: always 1; PDF export: real page number
+  totalPages: number   // printing: always 1; PDF export: real page count
   title: string
   date: Date
 }
@@ -411,7 +413,7 @@ interface PrintTableOptions extends PrintOptions {
           code={`interface PrintJSONOptions extends PrintOptions {
   indent?: number           // Indentation spaces, default 2
   syntaxHighlight?: boolean // Colorize output, default false
-  collapsible?: boolean     // Accepted but currently has no effect
+  collapsible?: boolean     // Deprecated: has no effect (printed output can't collapse)
 }`}
           language="typescript"
         />
@@ -458,12 +460,14 @@ function isPrintSupported(): boolean
 function isPDFSupported(): boolean
 function isBrowser(): boolean
 
-// Removes script-capable markup from untrusted HTML (used by printHTML/printURL):
-// <script>, <iframe>, <object>, <embed>, <base>, <meta> and similar elements,
-// on* event-handler attributes, and javascript:/vbscript:/non-image data: URLs.
-// <style> and <link rel="stylesheet"> are kept. Outside a browser (no DOMParser)
-// the whole string is HTML-escaped. Best effort - not a replacement for a
-// dedicated sanitizer such as DOMPurify.
+// Sanitizes untrusted HTML (used by printHTML/printURL) with an allow-list of
+// HTML and SVG elements and attributes: no <script>, frames, plugins, <base>,
+// <meta>, <template>, MathML, SVG animation/foreignObject, on* handlers or
+// javascript:/vbscript:/non-image data: URLs; unknown elements are replaced by
+// their content. The result is parsed and sanitized again until it is stable
+// (defeats mutation XSS). <style> and <link rel="stylesheet"> are kept. Outside
+// a browser (no DOMParser) the whole string is HTML-escaped. For untrusted HTML
+// a dedicated sanitizer such as DOMPurify is still recommended.
 function sanitizeHTML(html: string): string
 
 // Page CSS helpers
@@ -496,7 +500,7 @@ function usePrint(options?: PrintOptions): {
 
 // Print preview hook
 function usePrintPreview(
-  ref: RefObject<HTMLElement>,
+  ref: RefObject<HTMLElement | null>,
   options?: PreviewOptions
 ): {
   open: () => void
@@ -559,7 +563,7 @@ interface PrintableRef {
 // Print button (plus all <button> attributes)
 interface PrintButtonProps {
   target?: PrintTarget                 // selector or element(s)
-  targetRef?: RefObject<HTMLElement>   // takes precedence over target
+  targetRef?: RefObject<HTMLElement | null>   // takes precedence over target
   options?: PrintOptions
   children?: ReactNode
   render?: (props: { print: () => Promise<void>; isPrinting: boolean; error: PrintError | null }) => ReactNode
@@ -570,8 +574,8 @@ interface PrintButtonProps {
 
 // Print preview modal (plus all PreviewOptions as props)
 interface PrintPreviewProps extends PreviewOptions {
-  target?: PrintTarget                 // a selector string
-  targetRef?: RefObject<HTMLElement>
+  target?: PrintTarget                 // a selector or an element (not arrays)
+  targetRef?: RefObject<HTMLElement | null>
   trigger?: ReactNode                  // renders a clickable element that opens the preview
   isOpen?: boolean                     // controlled mode
   onClose?: () => void

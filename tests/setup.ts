@@ -5,16 +5,14 @@ import { vi, afterEach } from 'vitest'
 // tests the real module with a stubbed Image.
 vi.mock('../src/utils/snapshot', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/utils/snapshot')>()
-  return {
-    ...actual,
-    renderElementPages: vi.fn(async () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = 10
-      canvas.height = 10
-      canvas.toDataURL = () => `data:image/jpeg;base64,${btoa('\xff\xd8test\xff\xd9')}`
-      return [canvas]
-    }),
-  }
+  const blankPages = vi.fn(async () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 10
+    canvas.height = 10
+    canvas.toDataURL = () => `data:image/jpeg;base64,${btoa('\xff\xd8test\xff\xd9')}`
+    return [canvas]
+  })
+  return { ...actual, renderElementPages: blankPages, renderDocumentPages: blankPages }
 })
 
 // Everything below needs a DOM; tests that opt into the node environment

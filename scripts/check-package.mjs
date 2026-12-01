@@ -52,6 +52,18 @@ try {
     '--types', 'node', '--typeRoots', join(root, 'node_modules/@types'),
     'types.mts', 'types.cts',
   ], project);
+  // React consumers: the declarations must compile under React 18 and React 19 types
+  copyFileSync(join(root, 'tests/package/react-types.tsx'), join(project, 'react-types.tsx'));
+  const tscReact = () => run(process.execPath, [
+    join(root, 'node_modules/typescript/bin/tsc'),
+    '--noEmit', '--strict', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--jsx', 'react-jsx',
+    '--lib', 'ES2020,DOM', '--types', 'node', '--typeRoots', join(root, 'node_modules/@types'),
+    'types.mts', 'types.cts', 'react-types.tsx',
+  ], project);
+  tscReact();
+  run(npm, ['install', '--prefer-offline', '--ignore-scripts', '--no-audit', '--no-fund', '--no-package-lock', '@types/react@19', '@types/react-dom@19'], project);
+  tscReact();
+  console.log('React 18 and React 19 types ok');
   // Package-specific smoke tests run against the installed archive.
   const smokeDir = join(root, 'tests/package');
   const smokeTests = existsSync(smokeDir) ? readdirSync(smokeDir).filter(name => /\.(mjs|cjs)$/.test(name)) : [];

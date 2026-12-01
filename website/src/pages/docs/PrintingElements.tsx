@@ -58,14 +58,14 @@ await printer.printHTML(htmlContent, {
           <p className="text-amber-200 text-sm">
             <strong>Untrusted HTML:</strong> <code>printHTML()</code> and <code>printURL()</code> run the markup
             through <code>sanitizeHTML()</code> before writing it into the print frame (which has the same origin
-            as your page). It parses the HTML with the browser's DOM parser and removes <code>&lt;script&gt;</code>,
-            {' '}<code>&lt;iframe&gt;</code>, <code>&lt;object&gt;</code>, <code>&lt;embed&gt;</code>, <code>&lt;base&gt;</code>,
-            {' '}<code>&lt;meta&gt;</code> and similar elements, every <code>on*</code> event-handler attribute
-            (e.g. <code>&lt;img src=x onerror=...&gt;</code>, <code>&lt;svg onload=...&gt;</code>) and
-            {' '}<code>javascript:</code>/<code>vbscript:</code>/non-image <code>data:</code> URLs. Inline
-            {' '}<code>&lt;style&gt;</code> and <code>&lt;link rel="stylesheet"&gt;</code> are kept. This is a
-            best-effort filter, not a full HTML sanitizer: if the HTML comes from users, clean it with a dedicated
-            sanitizer such as DOMPurify before printing it.
+            as your page). It parses the HTML with the browser's DOM parser and keeps only an allow-list of HTML and
+            SVG elements and attributes: <code>&lt;script&gt;</code>, frames, plugins, <code>&lt;base&gt;</code>,
+            {' '}<code>&lt;meta&gt;</code>, MathML, SVG animation, every <code>on*</code> event-handler attribute
+            (e.g. <code>&lt;img src=x onerror=...&gt;</code>) and <code>javascript:</code>/<code>vbscript:</code>/non-image
+            {' '}<code>data:</code> URLs are removed. The result is parsed and sanitized again until it no longer
+            changes, which defeats mutation XSS, and the print document forbids script with a Content-Security-Policy.
+            Inline <code>&lt;style&gt;</code> and <code>&lt;link rel="stylesheet"&gt;</code> are kept. If the HTML
+            comes from users, we still recommend cleaning it with a dedicated sanitizer such as DOMPurify first.
           </p>
         </div>
       </section>

@@ -167,12 +167,12 @@ await printer.print('#content', {
         <p className="text-slate-400 mb-4">
           Browsers normally drop background colors when printing. PrintKit's default print styles set
           {' '}<code>print-color-adjust: exact</code>, so backgrounds are printed by default
-          ({' '}<code>printBackground</code> defaults to <code>true</code>). Setting it to <code>false</code> only
-          forces a white page (<code>body</code>) background.
+          ({' '}<code>printBackground</code> defaults to <code>true</code>). Setting it to <code>false</code> removes
+          background colours and images from every element.
         </p>
         <CodeBlock 
           code={`await printer.print('#content', {
-  printBackground: false  // white body background
+  printBackground: false  // no background colours or images
 })`}
           language="typescript"
         />

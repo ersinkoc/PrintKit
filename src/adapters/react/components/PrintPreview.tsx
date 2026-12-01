@@ -8,13 +8,14 @@ import { usePrintPreview } from '../hooks/usePrintPreview'
  */
 export interface PrintPreviewProps extends PreviewOptions {
   /**
-   * Target element or selector to preview
+   * Target element or selector to preview (`targetRef` takes precedence).
+   * Arrays are not supported here; use `createPrintPreview` for several elements.
    */
   target?: PrintTarget
   /**
    * Reference to the target element
    */
-  targetRef?: RefObject<HTMLElement>
+  targetRef?: RefObject<HTMLElement | null>
   /**
    * Trigger element that opens the preview
    */
@@ -50,8 +51,8 @@ export function PrintPreview({
   onDownload: onDownloadProp,
   ...previewOptions
 }: PrintPreviewProps): React.JSX.Element | null {
-  // Create internal ref for target if string selector is provided
-  const internalRef = useRef<HTMLElement>(null)
+  // Internal ref for a `target` element or selector
+  const internalRef = useRef<HTMLElement | null>(null)
   
   // Use provided ref or internal ref
   const effectiveRef = targetRef ?? internalRef
@@ -67,7 +68,19 @@ export function PrintPreview({
     open,
     close,
     isOpen: internalIsOpen,
-  } = usePrintPreview(effectiveRef as RefObject<HTMLElement>, previewHookOptions)
+  } = usePrintPreview(effectiveRef, previewHookOptions)
+
+  // Resolve the `target` element or selector (before the controlled-open
+  // effect below, which may open the preview right away)
+  useEffect(() => {
+    if (targetRef) return
+    if (typeof target === 'string') {
+      const element = document.querySelector(target)
+      internalRef.current = element instanceof HTMLElement ? element : null
+    } else if (target instanceof HTMLElement) {
+      internalRef.current = target
+    }
+  }, [target, targetRef])
 
   // Handle controlled mode
   const isControlled = controlledIsOpen !== undefined
@@ -82,16 +95,6 @@ export function PrintPreview({
       }
     }
   }, [controlledIsOpen, isControlled, internalIsOpen, open, close])
-
-  // Resolve string target to element
-  useEffect(() => {
-    if (typeof target === 'string' && !targetRef) {
-      const element = document.querySelector(target)
-      if (element instanceof HTMLElement) {
-        (internalRef as React.MutableRefObject<HTMLElement | null>).current = element
-      }
-    }
-  }, [target, targetRef])
 
   const handleTriggerClick = () => {
     open()

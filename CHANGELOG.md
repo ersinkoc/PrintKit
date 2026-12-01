@@ -5,6 +5,56 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-01
+
+### Security
+
+- **`sanitizeHTML()` could be bypassed with mutation XSS.** Markup such as
+  `<math><mtext><table><mglyph><style><img src=x onerror=alert(1)>` survived
+  sanitizing and turned into a live `<img onerror>` once the print frame parsed
+  it, running script with your page's origin (`printHTML()`, `printURL()`,
+  `downloadHTML()`). The sanitizer now keeps only an allow-list of HTML and SVG
+  elements and attributes (MathML, `<template>`, `<foreignObject>`, SVG
+  animation, comments and unknown attributes are removed; unknown elements are
+  replaced by their content), and parses and sanitizes its own output again
+  until it no longer changes. A corpus of known mutation-XSS vectors is part of
+  the test suite. For untrusted HTML we still recommend a dedicated sanitizer
+  such as DOMPurify.
+- The print document now carries a Content-Security-Policy
+  (`script-src 'none'; base-uri 'none'`), so script cannot run in the print
+  frame even if markup slipped through. Printing is unaffected.
+
+### Fixed
+
+- **`{page}` and `{pages}` in headers and footers were always "1".** A string
+  template that uses them is now printed in a CSS `@page` margin box and shows
+  the real page number and count on every page, in browsers that support margin
+  boxes (Chrome, Edge and other Chromium browsers 131+; the template is printed
+  as text). Firefox and Safari do not support margin boxes yet: there the
+  header/footer is printed once, as before, and the two placeholders are left
+  empty instead of showing a wrong number. Function templates are still called
+  once with page 1 of 1 when printing.
+- **PDF export used only the first element and ignored `styles`, `header` and
+  `footer`.** Every element of the target is now exported, each starting on a
+  new page; `styles` is applied to the exported content (scoped to it, the page
+  itself is not restyled; `@media print` rules apply); `header` and `footer` are
+  drawn on every page with the real `{page}`/`{pages}` (function templates
+  receive the real page number too).
+- `<PrintPreview target={element}>` ignored an element passed as `target`; it now
+  previews it (selectors kept working).
+- `onError: (error: PrintError) => …` with the exported `PrintError` class failed
+  to type-check under `strict`; the class's `target` is optional now, like the
+  interface's.
+- The React declarations failed to compile with React 19 types (global `JSX`
+  namespace, `RefObject<HTMLElement>` refusing `useRef<HTMLDivElement>(null)`).
+  They now use `React.JSX` and accept `RefObject<T | null>`, and are checked
+  against both React 18 and React 19 types.
+- `printBackground: false` only made the `<body>` background white; it now
+  removes background colours and images from every element.
+- `PrintJSONOptions.collapsible` has no effect (printed output cannot be
+  collapsed); it is now documented and marked deprecated instead of implied to
+  work.
+
 ## [1.1.0] - 2026-11-30
 
 ### Fixed
