@@ -83,7 +83,7 @@ function Invoice({ invoice }: { invoice: Invoice }) {
         pageSize: 'A4',
         margin: { top: 20, right: 15, bottom: 20, left: 15 },
         header: 'ACME Corporation',
-        footer: 'Page {page} of {pages}',
+        footer: 'Printed on {date}',
       })
     }
   }
@@ -206,7 +206,9 @@ const sampleInvoice: Invoice = {
   ],
 }
 
-<Invoice invoice={sampleInvoice} />`}
+function App() {
+  return <Invoice invoice={sampleInvoice} />
+}`}
         language="tsx"
         showLineNumbers
       />
@@ -229,7 +231,7 @@ import { usePrint, usePrintPreview, PageBreak, NoPrint } from '@oxog/printkit/re
 function Report() {
   const reportRef = useRef<HTMLDivElement>(null)
   const { print } = usePrint()
-  const { open: openPreview, isOpen, close } = usePrintPreview(reportRef, {
+  const { open: openPreview } = usePrintPreview(reportRef, {
     modal: { width: '90%', height: '90vh' },
   })
 
@@ -239,8 +241,8 @@ function Report() {
         title: 'Annual Report 2024',
         pageSize: 'A4',
         margin: 25,
-        header: (info) => \`Annual Report 2024 - \${info.title}\`,
-        footer: (info) => \`Page \${info.pageNumber} of \${info.totalPages}\`,
+        header: (info) => \`<strong>ACME Corporation</strong> - \${info.title}\`,
+        footer: (info) => \`Printed \${info.date.toLocaleDateString()}\`,
         pageBreakBefore: 'h2',
         avoidBreakInside: 'table, figure',
       })
@@ -357,12 +359,12 @@ function TableExample() {
       </p>
 
       <CodeBlock
-        code={`import { createPrinter } from '@oxog/printkit'
+        code={`import { createPrinter, type TableData } from '@oxog/printkit'
 
 const printer = createPrinter()
 
 // Sample data
-const salesData = {
+const salesData: TableData = {
   headers: ['Product', 'Q1', 'Q2', 'Q3', 'Q4', 'Total'],
   rows: [
     ['Widget A', 1200, 1350, 1400, 1600, 5550],
@@ -396,17 +398,14 @@ await printer.printTable(salesData, {
     text-align: right;
   \`,
   header: 'Quarterly Sales Report - 2024',
-  footer: 'Page {page} of {pages}',
+  footer: 'Printed on {date}',
 })
 
-// React component version
-import { usePrint } from '@oxog/printkit/react'
-
-function SalesTable({ data }) {
-  const { printTable } = usePrint()
-
+// React component version (usePrint covers elements, HTML and URLs;
+// tables, JSON and images use the printer from '@oxog/printkit')
+function SalesTable({ data }: { data: TableData }) {
   const handlePrint = () => {
-    printTable(data, {
+    void printer.printTable(data, {
       title: 'Sales Report',
       stripedRows: true,
       bordered: true,
@@ -450,7 +449,9 @@ function ImageGalleryExample() {
       </p>
 
       <CodeBlock
-        code={`import { createPrinter } from '@oxog/printkit'
+        code={`import { useRef } from 'react'
+import { createPrinter } from '@oxog/printkit'
+import { usePrint, NoPrint } from '@oxog/printkit/react'
 
 const printer = createPrinter()
 
@@ -478,21 +479,22 @@ await printer.printImages([
   pageSize: 'A4',
   orientation: 'portrait',
   header: 'My Photo Album',
-  footer: 'Photo {page} of {pages}',
 })
 
 // React component for photo gallery
-import { useRef } from 'react'
-import { usePrint, PageBreak, NoPrint } from '@oxog/printkit/react'
+interface Photo {
+  url: string
+  caption: string
+}
 
-function PhotoGallery({ photos }) {
-  const galleryRef = useRef(null)
-  const { print, printImages } = usePrint()
+function PhotoGallery({ photos }: { photos: Photo[] }) {
+  const galleryRef = useRef<HTMLDivElement>(null)
+  const { print } = usePrint()
 
   // Print gallery layout (multiple photos per page)
   const printGalleryLayout = () => {
     if (galleryRef.current) {
-      print(galleryRef.current, {
+      void print(galleryRef.current, {
         title: 'Photo Gallery',
         pageSize: 'A4',
         styles: \`
@@ -520,7 +522,7 @@ function PhotoGallery({ photos }) {
 
   // Print one photo per page
   const printFullPage = () => {
-    printImages(photos.map(p => p.url), {
+    void printer.printImages(photos.map(p => p.url), {
       title: 'Photo Album',
       pageSize: 'A4',
       orientation: 'landscape',
@@ -549,14 +551,16 @@ function PhotoGallery({ photos }) {
 }
 
 // Usage
-const photos = [
+const photos: Photo[] = [
   { url: '/photos/sunset.jpg', caption: 'Beautiful Sunset' },
   { url: '/photos/mountains.jpg', caption: 'Mountain View' },
   { url: '/photos/beach.jpg', caption: 'Beach Day' },
   { url: '/photos/city.jpg', caption: 'City Lights' },
 ]
 
-<PhotoGallery photos={photos} />`}
+function App() {
+  return <PhotoGallery photos={photos} />
+}`}
         language="tsx"
         showLineNumbers
       />
@@ -598,6 +602,7 @@ const job3 = queue.add({
   content: '#report',
   options: { title: 'Monthly Report' },
   priority: 'low',
+  retries: 2, // retry up to twice if printing fails
 })
 
 // Listen for events
@@ -617,31 +622,39 @@ queue.on('queueComplete', () => {
   console.log('All jobs completed!')
 })
 
-// Print all jobs in queue
+// Print all jobs in queue, one at a time
 await queue.printAll()
 
-// Or print one at a time
+// Or print only the next pending job
 await queue.printNext()
 
-// Queue management
-queue.pause()   // Pause processing
-queue.resume()  // Resume processing
-queue.clear()   // Clear all pending jobs
-
 // Get queue status
-const pending = queue.getPendingJobs()
+const pending = queue.getPendingJobs()   // sorted by priority
 const allJobs = queue.getJobs()
 const specificJob = queue.getJob(job1)
+console.log(pending.length, allJobs.length, specificJob?.status)
+
+// Put a failed job back in the queue
+queue.retry(job3)
 
 // Remove a specific job
 queue.remove(job3)
 
-// Cleanup
-queue.destroy()
+// Queue management
+queue.pause()   // Pause processing
+queue.resume()  // Resume processing (call printAll() again to continue)
+queue.clear()   // Remove all jobs
 
-// React component example
-import { useState, useEffect } from 'react'
-import { createPrintQueue, PrintJob } from '@oxog/printkit'
+// Cleanup
+queue.destroy()`}
+        language="tsx"
+        showLineNumbers
+      />
+
+      <h3 className="text-xl font-medium text-white mb-3 mt-8">React Component</h3>
+      <CodeBlock
+        code={`import { useState, useEffect } from 'react'
+import { createPrintQueue, type PrintJob } from '@oxog/printkit'
 
 function PrintQueueManager() {
   const [queue] = useState(() => createPrintQueue())
@@ -697,7 +710,7 @@ function PrintQueueManager() {
         <button onClick={printAll} disabled={isPrinting || jobs.length === 0}>
           {isPrinting ? 'Printing...' : 'Print All'}
         </button>
-        <button onClick={() => queue.clear()}>Clear Queue</button>
+        <button onClick={() => { queue.clear(); setJobs([]) }}>Clear Queue</button>
       </div>
 
       <table>
@@ -717,7 +730,7 @@ function PrintQueueManager() {
               <td>{job.status}</td>
               <td>
                 {job.status === 'pending' && (
-                  <button onClick={() => queue.remove(job.id)}>
+                  <button onClick={() => { queue.remove(job.id); setJobs([...queue.getJobs()]) }}>
                     Remove
                   </button>
                 )}

@@ -17,8 +17,8 @@ export function PageLayout() {
 
         <h3 className="text-xl font-medium text-white mb-3">Standard Sizes</h3>
         <CodeBlock 
-          code={`// Available standard sizes
-type PageSizeName = 'A3' | 'A4' | 'A5' | 'Letter' | 'Legal' | 'Tabloid'
+          code={`// Available standard sizes:
+// 'A3' | 'A4' | 'A5' | 'Letter' | 'Legal' | 'Tabloid'
 
 // Use a standard size
 await printer.print('#content', {
@@ -122,9 +122,14 @@ await printer.print('#chart', {
 
         <h3 className="text-xl font-medium text-white mb-3">Uniform Margins</h3>
         <CodeBlock 
-          code={`// Set all margins to 20mm
+          code={`// Set all margins to 20mm (numbers are millimetres)
 await printer.print('#content', {
   margin: 20
+})
+
+// Or a single CSS length for all sides
+await printer.print('#content', {
+  margin: '0.75in'
 })`}
           language="typescript"
         />
@@ -159,7 +164,16 @@ await printer.print('#content', {
         <h2 className="text-2xl font-semibold text-white mb-4">Headers & Footers</h2>
         <p className="text-slate-400 mb-4">
           Add headers and footers with static text or dynamic content using template variables.
+          Templates are HTML.
         </p>
+        <div className="mb-4 p-4 bg-amber-900/20 border border-amber-700/50 rounded-lg">
+          <p className="text-amber-200 text-sm">
+            <strong>Note:</strong> the header is rendered once at the top of the printed document and the footer
+            once at its end; they are not repeated on every printed page, and the page placeholders currently
+            always resolve to 1 (<code>{'{page}'}</code> = 1, <code>{'{pages}'}</code> = 1).
+            Headers and footers are not used by PDF export.
+          </p>
+        </div>
 
         <h3 className="text-xl font-medium text-white mb-3">Static Headers</h3>
         <CodeBlock 
@@ -175,30 +189,32 @@ await printer.print('#content', {
           Use placeholders in your headers and footers:
         </p>
         <ul className="list-disc list-inside text-slate-400 mb-4 space-y-1">
-          <li><code className="text-slate-300">{'{page}'}</code> - Current page number</li>
-          <li><code className="text-slate-300">{'{pages}'}</code> - Total page count</li>
-          <li><code className="text-slate-300">{'{title}'}</code> - Document title</li>
-          <li><code className="text-slate-300">{'{date}'}</code> - Current date</li>
+          <li><code className="text-slate-300">{'{title}'}</code> - Document title (HTML-escaped)</li>
+          <li><code className="text-slate-300">{'{date}'}</code> - Current date (<code>toLocaleDateString()</code>)</li>
+          <li><code className="text-slate-300">{'{time}'}</code> - Current time (<code>toLocaleTimeString()</code>)</li>
+          <li><code className="text-slate-300">{'{page}'}</code> / <code className="text-slate-300">{'{pages}'}</code> - Page number / count (currently always 1, see note above)</li>
         </ul>
         <CodeBlock 
           code={`await printer.print('#report', {
   title: 'Annual Report 2024',
   header: '{title}',
-  footer: 'Page {page} of {pages} - Printed on {date}'
+  footer: 'Printed on {date} at {time}'
 })`}
           language="typescript"
         />
 
         <h3 className="text-xl font-medium text-white mb-3 mt-6">Function-based Headers</h3>
         <p className="text-slate-400 mb-4">
-          For complete control, use a function that receives page information:
+          For complete control, use a function that receives page information and returns HTML.
+          Its return value is inserted as-is, so escape any untrusted text yourself:
         </p>
         <CodeBlock 
           code={`await printer.print('#report', {
+  title: 'Q3 Report',
   header: (info) => {
     return \`<div class="header">
+      <strong>ACME Corp</strong>
       <span>\${info.title}</span>
-      <span>Page \${info.pageNumber} of \${info.totalPages}</span>
     </div>\`
   },
   footer: (info) => {
@@ -213,8 +229,8 @@ await printer.print('#content', {
           <h4 className="text-white font-medium mb-2">PageInfo Object</h4>
           <CodeBlock 
             code={`interface PageInfo {
-  pageNumber: number   // Current page (1-based)
-  totalPages: number   // Total page count
+  pageNumber: number   // Currently always 1
+  totalPages: number   // Currently always 1
   title: string        // Document title
   date: Date           // Current date/time
 }`}
@@ -274,7 +290,7 @@ await printer.print('#content', {
 <div class="print-break-after">End of Section</div>
 
 <!-- Prevent breaking inside -->
-<table class="print-no-break">
+<table class="print-avoid-break">
   ...
 </table>`}
           language="html"

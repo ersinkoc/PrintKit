@@ -21,7 +21,7 @@ await printer.print('.printable')
 
 // Print by element reference
 const element = document.getElementById('invoice')
-await printer.print(element)
+if (element) await printer.print(element)
 
 // Print multiple elements
 await printer.print(['#header', '#content', '#footer'])`}
@@ -33,7 +33,7 @@ await printer.print(['#header', '#content', '#footer'])`}
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">Print HTML</h2>
         <p className="text-slate-400 mb-4">
-          Print raw HTML strings:
+          Print raw HTML strings (a fragment or a complete document):
         </p>
         <CodeBlock 
           code={`// Print HTML string
@@ -47,23 +47,39 @@ await printer.printHTML(\`
 \`)
 
 // With options
+const htmlContent = '<h1>Report</h1><p>Generated content</p>'
 await printer.printHTML(htmlContent, {
   title: 'My Document',
   pageSize: 'A4',
 })`}
           language="typescript"
         />
+        <div className="mt-4 p-4 bg-amber-900/20 border border-amber-700/50 rounded-lg">
+          <p className="text-amber-200 text-sm">
+            <strong>Untrusted HTML:</strong> <code>printHTML()</code> and <code>printURL()</code> run the markup
+            through <code>sanitizeHTML()</code> before writing it into the print frame (which has the same origin
+            as your page). It parses the HTML with the browser's DOM parser and removes <code>&lt;script&gt;</code>,
+            {' '}<code>&lt;iframe&gt;</code>, <code>&lt;object&gt;</code>, <code>&lt;embed&gt;</code>, <code>&lt;base&gt;</code>,
+            {' '}<code>&lt;meta&gt;</code> and similar elements, every <code>on*</code> event-handler attribute
+            (e.g. <code>&lt;img src=x onerror=...&gt;</code>, <code>&lt;svg onload=...&gt;</code>) and
+            {' '}<code>javascript:</code>/<code>vbscript:</code>/non-image <code>data:</code> URLs. Inline
+            {' '}<code>&lt;style&gt;</code> and <code>&lt;link rel="stylesheet"&gt;</code> are kept. This is a
+            best-effort filter, not a full HTML sanitizer: if the HTML comes from users, clean it with a dedicated
+            sanitizer such as DOMPurify before printing it.
+          </p>
+        </div>
       </section>
 
       {/* Print URL */}
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">Print URL</h2>
         <p className="text-slate-400 mb-4">
-          Print content from a URL:
+          Fetch an HTML page with <code>fetch()</code> and print it (cross-origin URLs need CORS).
+          Stylesheets linked from the fetched page are loaded relative to its URL:
         </p>
         <CodeBlock 
           code={`// Print from URL
-await printer.printURL('https://example.com/report.html')
+await printer.printURL('/reports/2024.html')
 
 // With options
 await printer.printURL('/api/report/123', {
@@ -147,6 +163,10 @@ await printer.printTable({
 })
 
 // With styling
+const tableData = {
+  headers: ['Name', 'Department'],
+  rows: [['John Doe', 'Sales'], ['Jane Smith', 'Engineering']],
+}
 await printer.printTable(tableData, {
   title: 'Employee Directory',
   stripedRows: true,
@@ -190,8 +210,8 @@ await printer.printTable(tableData, {
               </tr>
               <tr>
                 <td className="px-4 py-3 text-slate-300 font-mono">margin</td>
-                <td className="px-4 py-3 text-slate-400">number | MarginOptions</td>
-                <td className="px-4 py-3 text-slate-400">Page margins</td>
+                <td className="px-4 py-3 text-slate-400">number | string | MarginOptions</td>
+                <td className="px-4 py-3 text-slate-400">Page margins (numbers are millimetres, default 10)</td>
               </tr>
               <tr>
                 <td className="px-4 py-3 text-slate-300 font-mono">header</td>

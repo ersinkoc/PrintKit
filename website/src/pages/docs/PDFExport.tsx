@@ -7,6 +7,16 @@ export function PDFExport() {
       <p className="text-slate-400 mb-8">
         Export your content to PDF with various output formats: blob, base64, data URL, or direct download.
       </p>
+      <div className="mb-8 p-4 bg-amber-900/20 border border-amber-700/50 rounded-lg">
+        <p className="text-amber-200 text-sm">
+          <strong>How it works:</strong> the element is laid out at the printable page width, captured with its
+          computed styles and rasterized; each PDF page is a JPEG image, so text in the PDF is not selectable or
+          searchable. Content taller than one page is split across several pages. Only <code>pageSize</code>,
+          {' '}<code>orientation</code>, <code>margin</code>, <code>quality</code>, <code>scale</code>,
+          {' '}<code>metadata</code> and <code>onProgress</code> affect the PDF; print-only options such as
+          {' '}<code>header</code>, <code>footer</code> and <code>styles</code> are ignored.
+        </p>
+      </div>
 
       {/* Basic Export */}
       <section className="mb-12">
@@ -15,6 +25,7 @@ export function PDFExport() {
           code={`import { createPDFExporter } from '@oxog/printkit'
 
 const exporter = createPDFExporter()
+const element = document.querySelector<HTMLElement>('#invoice')!
 
 // Export to Blob
 const blob = await exporter.toBlob(element)
@@ -46,9 +57,6 @@ await exporter.download(element, 'document.pdf')`}
     left: 15,
   },
   
-  header: 'Invoice #12345',
-  footer: 'Page {page} of {pages}',
-  
   // Quality settings
   quality: 0.95,   // JPEG quality (0-1)
   scale: 2,        // Resolution scale
@@ -65,7 +73,7 @@ await exporter.download(element, 'document.pdf')`}
   
   // Progress callback
   onProgress: (progress) => {
-    console.log(\`Export progress: \${progress}%\`)
+    console.log(\`Export progress: \${progress}%\`)  // 0-100
   },
 })`}
           language="typescript"
@@ -75,18 +83,20 @@ await exporter.download(element, 'document.pdf')`}
       {/* Multiple Pages */}
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">Multiple Pages</h2>
+        <p className="text-slate-400 mb-4">
+          Long content is split across pages automatically. The exporter renders a single element: if the
+          target resolves to several elements, only the first one is exported, so wrap the parts in one container.
+        </p>
         <CodeBlock 
-          code={`// Array of elements = multiple pages
-await exporter.download(
-  [coverPage, contentPage, appendixPage],
-  'multi-page-document.pdf'
-)
-
-// Array of selectors
-await exporter.download(
-  ['#page1', '#page2', '#page3'],
-  'report.pdf'
-)`}
+          code={`// <div id="report">
+//   <section>Cover</section>
+//   <section>Content (several pages long)</section>
+//   <section>Appendix</section>
+// </div>
+await exporter.download('#report', 'report.pdf', {
+  pageSize: 'A4',
+  margin: 15,
+})`}
           language="typescript"
         />
       </section>
@@ -95,13 +105,11 @@ await exporter.download(
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">From HTML String</h2>
         <CodeBlock 
-          code={`const htmlContent = \`
-  <html>
-    <body>
-      <h1>Hello World</h1>
-      <p>This is a PDF generated from HTML.</p>
-    </body>
-  </html>
+          code={`// The HTML is sanitized (scripts and event handlers removed),
+// rendered off-screen in the page, exported and removed again
+const htmlContent = \`
+  <h1>Hello World</h1>
+  <p>This is a PDF generated from HTML.</p>
 \`
 
 await exporter.downloadHTML(htmlContent, 'hello.pdf', {
@@ -132,13 +140,18 @@ await fetch('/api/upload', { method: 'POST', body: formData })`}
       <section>
         <h2 className="text-2xl font-semibold text-white mb-4">Using Data URL</h2>
         <CodeBlock 
-          code={`const dataUrl = await exporter.toDataURL(element)
+          code={`// "data:application/pdf;base64,..." - a plain string you can send as JSON
+const dataUrl = await exporter.toDataURL(element)
+await fetch('/api/documents', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ file: dataUrl }),
+})
 
-// Display in iframe
-iframe.src = dataUrl
-
-// Or open in new tab
-window.open(dataUrl, '_blank')`}
+// To open the PDF in a new tab use an object URL
+// (browsers block top-level navigation to data: URLs)
+const blob = await exporter.toBlob(element)
+window.open(URL.createObjectURL(blob), '_blank')`}
           language="typescript"
         />
       </section>

@@ -6,13 +6,118 @@ export function Changelog() {
         All notable changes to PrintKit are documented here.
       </p>
 
+      {/* Version 1.1.0 */}
+      <div className="mb-12">
+        <div className="flex items-center gap-4 mb-4">
+          <h2 className="text-2xl font-semibold text-white">v1.1.0</h2>
+          <span className="px-3 py-1 bg-green-500/10 text-green-400 text-sm rounded-full border border-green-500/20">
+            Latest
+          </span>
+          <span className="text-slate-500 text-sm">November 30, 2026</span>
+        </div>
+        
+        <div className="space-y-6">
+          <div>
+            <h3 className="text-lg font-medium text-amber-400 mb-3 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+              Fixed
+            </h3>
+            <ul className="space-y-2 text-slate-300 ml-4">
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span>PDF export (<code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">createPDFExporter()</code>, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">usePDF</code>, preview Download) produced blank pages; content is now rendered and split across several pages</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">PrintPreview.download()</code> and the preview toolbar's Download button now download a PDF instead of opening the print dialog</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span>PDF metadata with non-ASCII text is stored correctly; <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">metadata.creator</code> is written and <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">onProgress</code> reports 0-100</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span>Script injection into the print frame through <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">title</code>, the <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">{'{title}'}</code> placeholder, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">printImage()</code> sources and alt text, table style options, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">styles</code> and <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">styleSheets</code></span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">sanitizeHTML()</code> (used by <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">printHTML()</code>/<code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">printURL()</code>) is now DOM based and removes unquoted handlers such as <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;img src=x onerror=...&gt;</code> and <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;svg/onload=...&gt;</code>, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;iframe srcdoc&gt;</code>, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;object&gt;</code>, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;base&gt;</code> and <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;meta http-equiv=refresh&gt;</code>; it no longer rewrites ordinary text</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">downloadHTML()</code> sanitizes the HTML before inserting it into the page</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span>Linked stylesheets of complete HTML documents are loaded; form values, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;canvas&gt;</code> content and lazy images now print correctly</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span>Scripts and inline handlers inside a printed element no longer run again in the print frame</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">onError</code> was called twice or not at all in some failure paths; <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">usePrint</code> duplicated <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">styles</code> on every render; <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">PrintButton</code> applied its options twice</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">PrintError</code> from the React entry is the same class as the main entry's, so <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">isPrintError()</code> works for both</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">margin: '20mm'</code> (a single CSS length) is applied; <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">queue.printAll()</code> no longer prints two jobs at once</span>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-lg font-medium text-green-400 mb-3 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-green-400"></span>
+              Added
+            </h3>
+            <ul className="space-y-2 text-slate-300 ml-4">
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span>Print queue retries: <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">queue.add({'{'} ..., retries: n {'}'})</code> and <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">queue.retry(jobId)</code></span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">PrintError</code> and <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">isPrintError</code> exported from <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">@oxog/printkit/react</code></span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">margin</code> accepts a single CSS length string; option types accept explicit <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">undefined</code></span>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-lg font-medium text-blue-400 mb-3 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-blue-400"></span>
+              Changed
+            </h3>
+            <ul className="space-y-2 text-slate-300 ml-4">
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span>Main and React entries share code chunks; the main entry is about 46 KB minified (14 KB gzipped)</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">printHTML()</code>/<code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">printURL()</code> strip <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;iframe&gt;</code>, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;object&gt;</code>, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;embed&gt;</code>, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;meta&gt;</code>, <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">&lt;base&gt;</code> and non-image <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">data:</code> URLs; <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">printImage()</code> rejects <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">javascript:</code> and non-image <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">data:</code> sources</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-slate-500 mt-1">-</span>
+                <span><code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">usePDF</code> functions keep their identity across renders; <code className="text-sm bg-slate-800 px-1.5 py-0.5 rounded">usePrint</code> merges provider, hook and call options at call time</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       {/* Version 1.0.0 */}
       <div className="mb-12">
         <div className="flex items-center gap-4 mb-4">
           <h2 className="text-2xl font-semibold text-white">v1.0.0</h2>
-          <span className="px-3 py-1 bg-green-500/10 text-green-400 text-sm rounded-full border border-green-500/20">
-            Latest
-          </span>
           <span className="text-slate-500 text-sm">December 29, 2024</span>
         </div>
         

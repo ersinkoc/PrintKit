@@ -26,6 +26,8 @@ export function ReactGuide() {
   PageBreak,
   PrintOnly,
   NoPrint,
+  PrintError,
+  isPrintError,
 } from '@oxog/printkit/react'`}
           language="typescript"
         />
@@ -35,12 +37,14 @@ export function ReactGuide() {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">PrintProvider</h2>
         <p className="text-slate-400 mb-4">
-          Wrap your app with PrintProvider to share print configuration and state across components.
+          Wrap your app with PrintProvider to share default print options. <code>usePrint</code>,
+          {' '}<code>usePDF</code> and <code>usePrintPreview</code> merge them with their own options.
         </p>
         <CodeBlock 
-          code={`import { PrintProvider } from '@oxog/printkit/react'
+          code={`import type { ReactNode } from 'react'
+import { PrintProvider } from '@oxog/printkit/react'
 
-function App() {
+function App({ children }: { children: ReactNode }) {
   return (
     <PrintProvider
       defaultOptions={{
@@ -50,7 +54,7 @@ function App() {
         copyStyles: true,
       }}
     >
-      <YourApp />
+      {children}
     </PrintProvider>
   )
 }`}
@@ -100,21 +104,23 @@ function Invoice() {
 
         <h3 className="text-xl font-medium text-white mb-3 mt-6">Hook Return Value</h3>
         <CodeBlock 
-          code={`interface UsePrintReturn {
-  // Print function - prints the given element
-  print: (target: HTMLElement | string, options?: PrintOptions) => Promise<void>
+          code={`function usePrint(options?: PrintOptions): UsePrintResult
+
+interface UsePrintResult {
+  // Print an element, selector, or several of them
+  print: (target: PrintTarget, options?: PrintOptions) => Promise<void>
   
-  // Additional print methods
+  // Print an HTML string / a fetched page (both are sanitized)
   printHTML: (html: string, options?: PrintOptions) => Promise<void>
   printURL: (url: string, options?: PrintOptions) => Promise<void>
-  printImage: (src: string | HTMLImageElement, options?: PrintOptions) => Promise<void>
-  printJSON: (data: unknown, options?: PrintJSONOptions) => Promise<void>
-  printTable: (data: TableData, options?: PrintTableOptions) => Promise<void>
   
   // State
-  isPrinting: boolean  // True while print operation is in progress
-  error: Error | null  // Last error that occurred
-}`}
+  isPrinting: boolean        // True while a print operation is in progress
+  error: PrintError | null   // Last error that occurred
+  clearError: () => void
+}
+
+// Images, JSON and tables: use createPrinter() from '@oxog/printkit'`}
           language="typescript"
         />
       </section>
@@ -132,12 +138,12 @@ import { usePrintPreview } from '@oxog/printkit/react'
 function Report() {
   const contentRef = useRef<HTMLDivElement>(null)
   const { 
-    preview, 
     isOpen, 
     open, 
     close,
-    print,
-    download,
+    zoom,
+    currentPage,
+    totalPages,
   } = usePrintPreview(contentRef, {
     modal: {
       width: '80%',
@@ -150,7 +156,9 @@ function Report() {
 
   return (
     <div>
-      <button onClick={open}>Preview</button>
+      <button onClick={isOpen ? close : open}>
+        {isOpen ? \`Close (page \${currentPage}/\${totalPages}, \${zoom}%)\` : 'Preview'}
+      </button>
       
       <div ref={contentRef}>
         <h1>Quarterly Report</h1>
@@ -158,7 +166,10 @@ function Report() {
       </div>
     </div>
   )
-}`}
+}
+
+// Also returned: print(), download(filename?), setZoom(), zoomIn(), zoomOut(),
+// resetZoom(), nextPage(), prevPage(), goToPage()`}
           language="tsx"
         />
       </section>
@@ -178,7 +189,6 @@ function Document() {
   const { 
     download, 
     toBlob, 
-    toBase64,
     isExporting,
     progress,
     error,
@@ -195,10 +205,10 @@ function Document() {
     }
   }
 
-  const handleShare = async () => {
+  const handleUpload = async () => {
     if (contentRef.current) {
       const blob = await toBlob(contentRef.current)
-      // Use blob for sharing, uploading, etc.
+      await fetch('/api/upload', { method: 'POST', body: blob })
     }
   }
 
@@ -207,6 +217,8 @@ function Document() {
       <button onClick={handleDownload} disabled={isExporting}>
         {isExporting ? \`Exporting \${progress}%\` : 'Download PDF'}
       </button>
+      <button onClick={handleUpload} disabled={isExporting}>Upload PDF</button>
+      {error && <p className="error">{error.message}</p>}
       
       <div ref={contentRef}>
         {/* Document content */}
@@ -222,28 +234,40 @@ function Document() {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">Printable Component</h2>
         <p className="text-slate-400 mb-4">
-          Wrapper component that marks content as printable.
+          Wraps content in a <code>&lt;div&gt;</code> and exposes <code>print()</code> and
+          {' '}<code>getElement()</code> through its ref. Print options are passed as props.
         </p>
         <CodeBlock 
-          code={`import { Printable, PrintButton } from '@oxog/printkit/react'
+          code={`import { useRef } from 'react'
+import { Printable, type PrintableRef } from '@oxog/printkit/react'
 
-function Invoice({ invoice }) {
+interface InvoiceData {
+  id: string
+  date: string
+}
+
+function Invoice({ invoice }: { invoice: InvoiceData }) {
+  const printableRef = useRef<PrintableRef>(null)
+
   return (
-    <Printable
-      id="invoice"
-      options={{
-        title: \`Invoice #\${invoice.id}\`,
-        pageSize: 'A4',
-      }}
-    >
-      <PrintButton>Print Invoice</PrintButton>
-      
-      <h1>Invoice #{invoice.id}</h1>
-      <p>Date: {invoice.date}</p>
-      <table>
-        {/* Invoice items */}
-      </table>
-    </Printable>
+    <>
+      <button onClick={() => printableRef.current?.print()}>
+        Print Invoice
+      </button>
+
+      <Printable
+        ref={printableRef}
+        id="invoice"
+        title={\`Invoice #\${invoice.id}\`}
+        pageSize="A4"
+      >
+        <h1>Invoice #{invoice.id}</h1>
+        <p>Date: {invoice.date}</p>
+        <table>
+          {/* Invoice items */}
+        </table>
+      </Printable>
+    </>
   )
 }`}
           language="tsx"
@@ -254,32 +278,48 @@ function Invoice({ invoice }) {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">PrintButton Component</h2>
         <p className="text-slate-400 mb-4">
-          Button component that prints its nearest Printable ancestor.
+          A button that prints a target given as a selector (<code>target</code>) or a ref
+          {' '}(<code>targetRef</code>).
         </p>
         <CodeBlock 
-          code={`import { PrintButton } from '@oxog/printkit/react'
+          code={`import { useRef } from 'react'
+import { PrintButton } from '@oxog/printkit/react'
 
-// Basic usage (inside Printable)
-<PrintButton>Print</PrintButton>
+function Toolbar() {
+  const reportRef = useRef<HTMLDivElement>(null)
 
-// With custom styling
-<PrintButton className="btn btn-primary">
-  Print Document
-</PrintButton>
+  return (
+    <>
+      {/* Target by selector */}
+      <PrintButton target="#invoice" className="btn btn-primary">
+        Print Invoice
+      </PrintButton>
 
-// With target selector (outside Printable)
-<PrintButton target="#invoice">
-  Print Invoice
-</PrintButton>
+      {/* Target by ref, with options and callbacks */}
+      <PrintButton
+        targetRef={reportRef}
+        options={{ orientation: 'landscape' }}
+        onPrintStart={() => console.log('Starting...')}
+        onPrintComplete={() => console.log('Done!')}
+        onPrintError={(error) => console.error(error.code, error.message)}
+      >
+        Print Landscape
+      </PrintButton>
 
-// With options override
-<PrintButton
-  options={{ orientation: 'landscape' }}
-  onBeforePrint={() => console.log('Starting...')}
-  onAfterPrint={() => console.log('Done!')}
->
-  Print Landscape
-</PrintButton>`}
+      {/* Render prop for a custom button */}
+      <PrintButton
+        target="#invoice"
+        render={({ print, isPrinting }) => (
+          <a href="#" onClick={(e) => { e.preventDefault(); void print() }}>
+            {isPrinting ? 'Printing...' : 'Print'}
+          </a>
+        )}
+      />
+
+      <div ref={reportRef}>{/* report */}</div>
+    </>
+  )
+}`}
           language="tsx"
         />
       </section>
@@ -288,7 +328,9 @@ function Invoice({ invoice }) {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">PrintPreview Component</h2>
         <p className="text-slate-400 mb-4">
-          Modal component for previewing print output.
+          Opens the preview modal for <code>targetRef</code> (or a <code>target</code> selector). Use
+          {' '}<code>isOpen</code>/<code>onClose</code> to control it, or pass a <code>trigger</code> element
+          to open it on click. Preview options are passed as props.
         </p>
         <CodeBlock 
           code={`import { useState, useRef } from 'react'
@@ -310,13 +352,11 @@ function Report() {
       </div>
 
       <PrintPreview
-        target={contentRef}
+        targetRef={contentRef}
         isOpen={showPreview}
         onClose={() => setShowPreview(false)}
-        options={{
-          pageSize: 'A4',
-          margin: 20,
-        }}
+        pageSize="A4"
+        margin={20}
         toolbar={{
           print: true,
           download: true,
@@ -364,7 +404,7 @@ function MultiPageReport() {
 
         <h3 className="text-xl font-medium text-white mb-3 mt-6">PrintOnly</h3>
         <p className="text-slate-400 mb-4">
-          Content only visible when printing.
+          Content only visible when printing (rendered with <code>display: none</code> on screen).
         </p>
         <CodeBlock 
           code={`import { PrintOnly } from '@oxog/printkit/react'
@@ -419,9 +459,7 @@ function Article() {
           code={`import { useRef, useState } from 'react'
 import {
   PrintProvider,
-  usePrint,
   usePDF,
-  Printable,
   PrintButton,
   PrintPreview,
   PageBreak,
@@ -454,10 +492,12 @@ function InvoiceApp() {
         <header>
           <h1>Invoice Manager</h1>
           <div className="actions">
-            <PrintButton target={invoiceRef}>Print</PrintButton>
+            <PrintButton targetRef={invoiceRef} options={{ title: 'Invoice #12345' }}>
+              Print
+            </PrintButton>
             <button onClick={() => setShowPreview(true)}>Preview</button>
             <button 
-              onClick={() => download(invoiceRef.current!, 'invoice.pdf')}
+              onClick={() => invoiceRef.current && download(invoiceRef.current, 'invoice.pdf')}
               disabled={isExporting}
             >
               {isExporting ? 'Exporting...' : 'Download PDF'}
@@ -466,7 +506,7 @@ function InvoiceApp() {
         </header>
       </NoPrint>
 
-      <Printable ref={invoiceRef} options={{ title: 'Invoice #12345' }}>
+      <div ref={invoiceRef}>
         <div className="invoice">
           <h1>Invoice #12345</h1>
           <p>Date: January 15, 2024</p>
@@ -501,10 +541,10 @@ function InvoiceApp() {
             </footer>
           </PrintOnly>
         </div>
-      </Printable>
+      </div>
 
       <PrintPreview
-        target={invoiceRef}
+        targetRef={invoiceRef}
         isOpen={showPreview}
         onClose={() => setShowPreview(false)}
       />

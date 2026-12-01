@@ -18,6 +18,8 @@ export function APIReference() {
           <li><a href="#pdf-exporter" className="hover:text-white">PDFExporter Interface</a></li>
           <li><a href="#print-queue" className="hover:text-white">PrintQueue Interface</a></li>
           <li><a href="#options" className="hover:text-white">Options & Types</a></li>
+          <li><a href="#utilities" className="hover:text-white">Utilities</a></li>
+          <li><a href="#react-api" className="hover:text-white">React API</a></li>
         </ul>
       </nav>
 
@@ -30,7 +32,7 @@ export function APIReference() {
             <h3 className="text-lg font-medium text-white mb-2">createPrinter</h3>
             <p className="text-slate-400 mb-3">Creates a new Printer instance.</p>
             <CodeBlock 
-              code={`function createPrinter(defaultOptions?: PrintOptions): Printer
+              code={`function createPrinter(options?: PrintOptions): Printer  // options = defaults for every call
 
 // Example
 const printer = createPrinter({
@@ -81,8 +83,8 @@ await exporter.download('#report', 'report.pdf')`}
 // Example
 const queue = createPrintQueue({ pageSize: 'A4' })
 queue.add({ content: '#doc1' })
-queue.add({ content: '#doc2' })
-await queue.printAll()`}
+queue.add({ content: '#doc2', priority: 'high', retries: 2 })
+await queue.printAll()  // jobs run one at a time, highest priority first`}
               language="typescript"
             />
           </div>
@@ -190,9 +192,12 @@ await queue.printAll()`}
   // Download PDF file from element
   download(target: PrintTarget, filename: string, options?: PDFOptions): Promise<void>
   
-  // Download PDF file from HTML string
+  // Download PDF file from HTML string (sanitized first)
   downloadHTML(html: string, filename: string, options?: PDFOptions): Promise<void>
-}`}
+}
+
+// Only the first element of the target is exported; long content
+// is split across pages. Pages are JPEG images of the rendered element.`}
           language="typescript"
         />
       </section>
@@ -205,7 +210,8 @@ await queue.printAll()`}
   // Job management
   add(job: NewPrintJob): string        // Returns job ID
   remove(jobId: string): boolean
-  clear(): void
+  retry(jobId: string): boolean        // Puts a failed job back in the queue
+  clear(): void                        // Removes all jobs
   
   // Job queries
   getJob(jobId: string): PrintJob | undefined
@@ -231,11 +237,16 @@ interface PrintJob {
   content: PrintTarget
   options?: PrintOptions
   priority?: 'low' | 'normal' | 'high'
+  retries?: number     // Automatic retries after a failed attempt (default 0)
+  attempts?: number    // Attempts made so far
   status: 'pending' | 'printing' | 'completed' | 'failed'
   error?: Error
   createdAt: Date
   completedAt?: Date
 }
+
+// What add() accepts
+type NewPrintJob = Omit<PrintJob, 'id' | 'status' | 'createdAt' | 'attempts'>
 
 type QueueEvent = 
   | 'jobStart' 
@@ -260,17 +271,17 @@ type QueueEvent =
   pageSize?: PageSize
   orientation?: 'portrait' | 'landscape'
   
-  // Margins (number = mm, string = CSS unit)
-  margin?: number | MarginOptions
+  // Margins (number = mm, string = CSS length); default 10mm
+  margin?: number | string | MarginOptions
   
-  // Headers & footers
+  // Headers & footers (HTML; rendered once, at the start / end of the document)
   header?: string | HeaderFooterFn
   footer?: string | HeaderFooterFn
   
   // Styling
   styles?: string | string[]
   styleSheets?: string[]
-  copyStyles?: boolean
+  copyStyles?: boolean        // Copy the page's styles; default true
   
   // Page breaks
   pageBreakBefore?: string    // CSS selector
@@ -278,8 +289,8 @@ type QueueEvent =
   avoidBreakInside?: string   // CSS selector
   
   // Behavior
-  removeAfterPrint?: boolean
-  printBackground?: boolean
+  removeAfterPrint?: boolean  // Remove the print iframe afterwards; default true
+  printBackground?: boolean   // default true; false forces a white body background
   
   // Callbacks
   onBeforePrint?: () => void | Promise<void>
@@ -316,8 +327,8 @@ type PageSize = PageSizeName | CustomSize`}
         <h3 className="text-xl font-medium text-white mb-3 mt-6">HeaderFooterFn</h3>
         <CodeBlock 
           code={`interface PageInfo {
-  pageNumber: number
-  totalPages: number
+  pageNumber: number   // currently always 1
+  totalPages: number   // currently always 1
   title: string
   date: Date
 }
@@ -341,7 +352,7 @@ interface ModalOptions {
   height?: string | number
   showToolbar?: boolean
   showPageNumbers?: boolean
-  zoom?: number
+  zoom?: number            // percent, default 100
   className?: string
 }
 
@@ -358,11 +369,13 @@ interface ToolbarOptions {
         <h3 className="text-xl font-medium text-white mb-3 mt-6">PDFOptions</h3>
         <CodeBlock 
           code={`interface PDFOptions extends PrintOptions {
-  quality?: number           // 0-1, default 0.92
+  quality?: number           // JPEG quality 0-1, default 0.92
   scale?: number             // Render scale, default 2
   metadata?: PDFMetadata
-  onProgress?: (progress: number) => void
+  onProgress?: (progress: number) => void  // 0-100
 }
+// PDF export uses pageSize, orientation and margin from PrintOptions;
+// header, footer, styles and the other print options are ignored.
 
 interface PDFMetadata {
   title?: string
@@ -397,8 +410,8 @@ interface PrintTableOptions extends PrintOptions {
         <CodeBlock 
           code={`interface PrintJSONOptions extends PrintOptions {
   indent?: number           // Indentation spaces, default 2
-  syntaxHighlight?: boolean // Colorize output, default true
-  collapsible?: boolean     // Add collapsible sections
+  syntaxHighlight?: boolean // Colorize output, default false
+  collapsible?: boolean     // Accepted but currently has no effect
 }`}
           language="typescript"
         />
@@ -420,96 +433,155 @@ type PrintErrorCode =
   | 'UNKNOWN'`}
           language="typescript"
         />
+        <p className="text-slate-400 my-3">
+          <code>PrintError</code> is exported as a class (also from <code>@oxog/printkit/react</code>), together
+          with the <code>isPrintError</code> type guard:
+        </p>
+        <CodeBlock 
+          code={`import { createPrinter, isPrintError } from '@oxog/printkit'
+
+try {
+  await createPrinter().print('#missing')
+} catch (error) {
+  if (isPrintError(error)) console.log(error.code)  // 'ELEMENT_NOT_FOUND'
+}`}
+          language="typescript"
+        />
+      </section>
+
+      {/* Utilities */}
+      <section id="utilities" className="mb-12">
+        <h2 className="text-2xl font-semibold text-white mb-4">Utilities</h2>
+        <CodeBlock 
+          code={`// Feature detection
+function isPrintSupported(): boolean
+function isPDFSupported(): boolean
+function isBrowser(): boolean
+
+// Removes script-capable markup from untrusted HTML (used by printHTML/printURL):
+// <script>, <iframe>, <object>, <embed>, <base>, <meta> and similar elements,
+// on* event-handler attributes, and javascript:/vbscript:/non-image data: URLs.
+// <style> and <link rel="stylesheet"> are kept. Outside a browser (no DOMParser)
+// the whole string is HTML-escaped. Best effort - not a replacement for a
+// dedicated sanitizer such as DOMPurify.
+function sanitizeHTML(html: string): string
+
+// Page CSS helpers
+function getDefaultPrintStyles(): string
+function injectPrintStyles(styles: string): string   // returns the <style> id
+function removePrintStyles(styleId: string): void
+
+// Page dimensions
+function getPageDimensions(size: PageSize, orientation?: Orientation): { width: string; height: string }
+const PAGE_SIZES: Record<PageSizeName, { width: string; height: string }>`}
+          language="typescript"
+        />
       </section>
 
       {/* React API */}
-      <section className="mb-12">
+      <section id="react-api" className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">React API</h2>
 
         <h3 className="text-xl font-medium text-white mb-3">Hooks</h3>
         <CodeBlock 
-          code={`// Main printing hook
-function usePrint(): {
-  print: (target: HTMLElement | string, options?: PrintOptions) => Promise<void>
+          code={`// Main printing hook (options are merged with PrintProvider defaults)
+function usePrint(options?: PrintOptions): {
+  print: (target: PrintTarget, options?: PrintOptions) => Promise<void>
   printHTML: (html: string, options?: PrintOptions) => Promise<void>
   printURL: (url: string, options?: PrintOptions) => Promise<void>
-  printImage: (src: string | HTMLImageElement, options?: PrintOptions) => Promise<void>
-  printJSON: (data: unknown, options?: PrintJSONOptions) => Promise<void>
-  printTable: (data: TableData, options?: PrintTableOptions) => Promise<void>
   isPrinting: boolean
-  error: Error | null
+  error: PrintError | null
+  clearError: () => void
 }
 
 // Print preview hook
 function usePrintPreview(
-  target: RefObject<HTMLElement>,
+  ref: RefObject<HTMLElement>,
   options?: PreviewOptions
 ): {
-  preview: PrintPreview | null
-  isOpen: boolean
   open: () => void
   close: () => void
+  isOpen: boolean
   print: () => Promise<void>
   download: (filename?: string) => Promise<void>
+  currentPage: number
+  totalPages: number
+  zoom: number
+  setZoom: (level: number) => void
+  zoomIn: () => void
+  zoomOut: () => void
+  resetZoom: () => void
+  nextPage: () => void
+  prevPage: () => void
+  goToPage: (page: number) => void
 }
 
 // PDF export hook
-function usePDF(): {
-  download: (target: HTMLElement, filename: string, options?: PDFOptions) => Promise<void>
-  toBlob: (target: HTMLElement, options?: PDFOptions) => Promise<Blob>
-  toBase64: (target: HTMLElement, options?: PDFOptions) => Promise<string>
-  toDataURL: (target: HTMLElement, options?: PDFOptions) => Promise<string>
+function usePDF(options?: PDFOptions): {
+  download: (target: PrintTarget, filename: string, options?: PDFOptions) => Promise<void>
+  toBlob: (target: PrintTarget, options?: PDFOptions) => Promise<Blob>
+  toBase64: (target: PrintTarget, options?: PDFOptions) => Promise<string>
+  toDataURL: (target: PrintTarget, options?: PDFOptions) => Promise<string>
   isExporting: boolean
-  progress: number
-  error: Error | null
+  progress: number          // 0-100
+  error: PrintError | null
+  clearError: () => void
+}
+
+// Shared defaults from the nearest PrintProvider
+function usePrintContext(): {
+  defaultOptions: PrintOptions
+  setDefaultOptions: (options: PrintOptions) => void
 }`}
           language="typescript"
         />
 
         <h3 className="text-xl font-medium text-white mb-3 mt-6">Components</h3>
         <CodeBlock 
-          code={`// Provider for shared configuration
-<PrintProvider defaultOptions?: PrintOptions>
-  {children}
-</PrintProvider>
+          code={`// Provider for shared default options
+interface PrintProviderProps {
+  defaultOptions?: PrintOptions
+  children: ReactNode
+}
 
-// Marks content as printable
-<Printable
-  id?: string
-  options?: PrintOptions
-  ref?: RefObject<HTMLDivElement>
->
-  {children}
-</Printable>
-
-// Print button (works inside Printable or with target)
-<PrintButton
-  target?: RefObject<HTMLElement> | string
-  options?: PrintOptions
-  onBeforePrint?: () => void
-  onAfterPrint?: () => void
+// <div> wrapper; print options are passed as props, actions via ref
+interface PrintableProps extends PrintOptions {
+  children: ReactNode
   className?: string
->
-  {children}
-</PrintButton>
+  style?: CSSProperties
+  id?: string
+}
+interface PrintableRef {
+  print: (options?: PrintOptions) => Promise<void>
+  getElement: () => HTMLDivElement | null
+}
 
-// Print preview modal
-<PrintPreview
-  target: RefObject<HTMLElement>
-  isOpen: boolean
-  onClose: () => void
-  options?: PreviewOptions
-  toolbar?: ToolbarOptions
-/>
+// Print button (plus all <button> attributes)
+interface PrintButtonProps {
+  target?: PrintTarget                 // selector or element(s)
+  targetRef?: RefObject<HTMLElement>   // takes precedence over target
+  options?: PrintOptions
+  children?: ReactNode
+  render?: (props: { print: () => Promise<void>; isPrinting: boolean; error: PrintError | null }) => ReactNode
+  onPrintStart?: () => void
+  onPrintComplete?: () => void
+  onPrintError?: (error: PrintError) => void
+}
 
-// Page break marker
-<PageBreak />
+// Print preview modal (plus all PreviewOptions as props)
+interface PrintPreviewProps extends PreviewOptions {
+  target?: PrintTarget                 // a selector string
+  targetRef?: RefObject<HTMLElement>
+  trigger?: ReactNode                  // renders a clickable element that opens the preview
+  isOpen?: boolean                     // controlled mode
+  onClose?: () => void
+  onPrint?: () => void
+  onDownload?: () => void
+}
 
-// Content only visible when printing
-<PrintOnly>{children}</PrintOnly>
-
-// Content hidden when printing
-<NoPrint>{children}</NoPrint>`}
+// <PageBreak className? />                 page break before this point
+// <PrintOnly as? className? style?>        only visible when printing
+// <NoPrint as? className? style?>          hidden when printing`}
           language="tsx"
         />
       </section>

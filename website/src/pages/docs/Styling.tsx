@@ -80,6 +80,9 @@ await printer.print('#content', {
         />
 
         <h3 className="text-xl font-medium text-white mb-3 mt-6">External Stylesheets</h3>
+        <p className="text-slate-400 mb-4">
+          Added as <code>&lt;link rel="stylesheet"&gt;</code> tags to the print document:
+        </p>
         <CodeBlock 
           code={`await printer.print('#content', {
   styleSheets: [
@@ -95,7 +98,10 @@ await printer.print('#content', {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">Print-Specific Classes</h2>
         <p className="text-slate-400 mb-4">
-          PrintKit includes utility classes for controlling print visibility.
+          PrintKit includes utility classes for controlling print visibility. They are defined in the
+          document PrintKit prints; on your own page a <code>.print-only</code> element stays visible unless you
+          hide it yourself (for example with <code>injectPrintStyles(getDefaultPrintStyles())</code>, or the React
+          {' '}<code>&lt;PrintOnly&gt;</code> component, which renders with <code>display: none</code>).
         </p>
 
         <h3 className="text-xl font-medium text-white mb-3">Visibility Classes</h3>
@@ -113,7 +119,7 @@ await printer.print('#content', {
                 <td className="py-3 px-4">Only visible when printing</td>
               </tr>
               <tr className="border-b border-slate-800">
-                <td className="py-3 px-4"><code>.no-print</code></td>
+                <td className="py-3 px-4"><code>.print-hide</code> / <code>.no-print</code></td>
                 <td className="py-3 px-4">Hidden when printing</td>
               </tr>
               <tr className="border-b border-slate-800">
@@ -125,7 +131,7 @@ await printer.print('#content', {
                 <td className="py-3 px-4">Page break after element</td>
               </tr>
               <tr>
-                <td className="py-3 px-4"><code>.print-no-break</code></td>
+                <td className="py-3 px-4"><code>.print-avoid-break</code></td>
                 <td className="py-3 px-4">Prevent page break inside</td>
               </tr>
             </tbody>
@@ -148,7 +154,7 @@ await printer.print('#content', {
   Starts on a new page
 </div>
 
-<table class="print-no-break">
+<table class="print-avoid-break">
   <!-- Table won't be split across pages -->
 </table>`}
           language="html"
@@ -159,11 +165,14 @@ await printer.print('#content', {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">Print Background Colors</h2>
         <p className="text-slate-400 mb-4">
-          By default, browsers don't print background colors. Enable this option to include them.
+          Browsers normally drop background colors when printing. PrintKit's default print styles set
+          {' '}<code>print-color-adjust: exact</code>, so backgrounds are printed by default
+          ({' '}<code>printBackground</code> defaults to <code>true</code>). Setting it to <code>false</code> only
+          forces a white page (<code>body</code>) background.
         </p>
         <CodeBlock 
           code={`await printer.print('#content', {
-  printBackground: true
+  printBackground: false  // white body background
 })`}
           language="typescript"
         />
@@ -256,7 +265,7 @@ await printer.print('#content', {
         <CodeBlock 
           code={`import { PrintOnly, NoPrint } from '@oxog/printkit/react'
 
-function Invoice() {
+function Invoice({ handlePrint }: { handlePrint: () => void }) {
   return (
     <div>
       {/* Hidden in print */}

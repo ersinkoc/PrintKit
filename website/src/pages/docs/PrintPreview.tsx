@@ -14,16 +14,17 @@ export function PrintPreview() {
         <CodeBlock 
           code={`import { createPrintPreview } from '@oxog/printkit'
 
-const element = document.getElementById('content')
-const preview = createPrintPreview(element)
+// Target: a selector, an element, or an array of them
+const preview = createPrintPreview('#content')
 
 // Open preview modal
 preview.open()
 
 // User can interact with preview
 // Or programmatically control:
-preview.print()   // Print from preview
-preview.close()   // Close preview`}
+await preview.print()                 // Print the content
+await preview.download('report.pdf')  // Export it as a PDF file
+preview.close()                       // Close preview`}
           language="typescript"
         />
       </section>
@@ -32,13 +33,13 @@ preview.close()   // Close preview`}
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">With Options</h2>
         <CodeBlock 
-          code={`const preview = createPrintPreview(element, {
+          code={`const preview = createPrintPreview('#invoice', {
   title: 'Invoice Preview',
   pageSize: 'A4',
   orientation: 'portrait',
   
   header: 'Company Name',
-  footer: 'Page {page} of {pages}',
+  footer: 'Printed on {date}',
   
   // Modal settings
   modal: {
@@ -46,7 +47,7 @@ preview.close()   // Close preview`}
     height: '85%',
     showToolbar: true,
     showPageNumbers: true,
-    zoom: 100,
+    zoom: 100,          // initial zoom in percent
     className: 'custom-preview-modal',
   },
   
@@ -74,15 +75,15 @@ preview.open()`}
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-white mb-4">Zoom Controls</h2>
         <CodeBlock 
-          code={`// Set specific zoom level
+          code={`// Set specific zoom level (percent, clamped to 25-200)
 preview.setZoom(150)  // Set to 150%
 
 // Get current zoom level
 const zoom = preview.getZoom()
 
 // Zoom in/out
-preview.zoomIn()      // Increase zoom
-preview.zoomOut()     // Decrease zoom
+preview.zoomIn()      // Next step: 25, 50, 75, 100, 125, 150, 175, 200
+preview.zoomOut()     // Previous step
 
 // Reset to 100%
 preview.resetZoom()`}
@@ -99,7 +100,7 @@ preview.nextPage()
 preview.prevPage()
 preview.goToPage(3)
 
-// Get page info
+// Get page info (the page count is estimated from the content height)
 const current = preview.getCurrentPage()  // e.g., 3
 const total = preview.getTotalPages()     // e.g., 10`}
           language="typescript"
@@ -149,7 +150,7 @@ preview.destroy()`}
                 <td className="px-4 py-3 text-slate-400">Next page</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 text-slate-300 font-mono">Ctrl/Cmd + +</td>
+                <td className="px-4 py-3 text-slate-300 font-mono">Ctrl/Cmd + + (or =)</td>
                 <td className="px-4 py-3 text-slate-400">Zoom in</td>
               </tr>
               <tr>

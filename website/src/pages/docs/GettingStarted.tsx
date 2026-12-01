@@ -53,7 +53,7 @@ await printer.print('#invoice', {
   pageSize: 'A4',
   orientation: 'portrait',
   header: 'My Company',
-  footer: 'Page {page} of {pages}',
+  footer: 'Printed on {date}',
 })`}
           language="typescript"
         />
@@ -72,7 +72,7 @@ await printer.print('#invoice', {
   margin: { top: 20, right: 15, bottom: 20, left: 15 },
   copyStyles: true,
   header: 'My Company',
-  footer: 'Page {page} of {pages}',
+  footer: '{title} - printed on {date}',
 })`}
           language="typescript"
         />
@@ -85,7 +85,8 @@ await printer.print('#invoice', {
           PrintKit provides hooks and components for React applications:
         </p>
         <CodeBlock 
-          code={`import { usePrint, PrintProvider } from '@oxog/printkit/react'
+          code={`import { useRef } from 'react'
+import { usePrint, PrintProvider } from '@oxog/printkit/react'
 
 function App() {
   return (
@@ -96,12 +97,12 @@ function App() {
 }
 
 function Invoice() {
-  const ref = useRef(null)
+  const ref = useRef<HTMLDivElement>(null)
   const { print, isPrinting } = usePrint()
   
   return (
     <>
-      <button onClick={() => print(ref.current)}>
+      <button onClick={() => ref.current && print(ref.current)}>
         {isPrinting ? 'Printing...' : 'Print'}
       </button>
       <div ref={ref}>
