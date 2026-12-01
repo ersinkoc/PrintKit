@@ -20,6 +20,7 @@ import {
   Copy,
   Play
 } from 'lucide-react'
+import { createPrinter, createPDFExporter } from '@oxog/printkit'
 import { CodeBlock } from '../components/CodeBlock'
 
 const features = [
@@ -65,8 +66,8 @@ const features = [
   },
   {
     icon: Zap,
-    title: 'Tiny Bundle',
-    description: 'Less than 40KB for core + React. Tree-shakeable.',
+    title: 'Tree-Shakeable',
+    description: 'About 14KB gzipped for the whole core; import only what you use.',
   },
 ]
 
@@ -78,18 +79,19 @@ await printer.print('#invoice', {
   title: 'Invoice #12345',
   pageSize: 'A4',
   header: 'My Company',
-  footer: 'Page {page} of {pages}',
+  footer: 'Printed on {date}',
 })`
 
-const reactExample = `import { usePrint } from '@oxog/printkit/react'
+const reactExample = `import { useRef } from 'react'
+import { usePrint } from '@oxog/printkit/react'
 
 function Invoice() {
-  const ref = useRef(null)
+  const ref = useRef<HTMLDivElement>(null)
   const { print, isPrinting } = usePrint()
   
   return (
     <>
-      <button onClick={() => print(ref.current)}>
+      <button onClick={() => ref.current && print(ref.current)}>
         {isPrinting ? 'Printing...' : 'Print'}
       </button>
       <div ref={ref}>{/* content */}</div>
@@ -98,9 +100,9 @@ function Invoice() {
 }`
 
 const stats = [
-  { label: 'Bundle Size', value: '~40KB', subtext: 'core + react' },
+  { label: 'Bundle Size', value: '~14KB', subtext: 'core, minified + gzipped' },
   { label: 'Dependencies', value: '0', subtext: 'zero runtime deps' },
-  { label: 'Test Coverage', value: '656', subtext: 'tests passing' },
+  { label: 'Tests', value: '712', subtext: 'tests passing' },
   { label: 'TypeScript', value: '100%', subtext: 'fully typed' },
 ]
 
@@ -131,147 +133,43 @@ function CopyButton({ text }: { text: string }) {
 function LiveDemo() {
   const printRef = useRef<HTMLDivElement>(null)
   const [isPrinting, setIsPrinting] = useState(false)
+  const [isExporting, setIsExporting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   
-  const handlePrint = () => {
+  // Prints the invoice below with @oxog/printkit (page styles are copied into the print frame)
+  const handlePrint = async () => {
     if (!printRef.current) return
-    
     setIsPrinting(true)
-    
-    // Create iframe for printing
-    const iframe = document.createElement('iframe')
-    iframe.style.position = 'absolute'
-    iframe.style.top = '-9999px'
-    iframe.style.left = '-9999px'
-    document.body.appendChild(iframe)
-    
-    const doc = iframe.contentDocument
-    if (!doc) return
-    
-    doc.open()
-    doc.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>PrintKit Demo Invoice</title>
-          <style>
-            * { margin: 0; padding: 0; box-sizing: border-box; }
-            body { 
-              font-family: system-ui, -apple-system, sans-serif; 
-              padding: 40px;
-              color: #1e293b;
-            }
-            .invoice { max-width: 600px; margin: 0 auto; }
-            .header { display: flex; justify-content: space-between; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #e2e8f0; }
-            .logo { font-size: 24px; font-weight: bold; color: #0f172a; }
-            .invoice-info { text-align: right; color: #64748b; }
-            .invoice-number { font-size: 18px; font-weight: 600; color: #0f172a; }
-            .addresses { display: flex; gap: 40px; margin-bottom: 30px; }
-            .address h4 { font-size: 12px; text-transform: uppercase; color: #64748b; margin-bottom: 8px; }
-            .address p { color: #334155; line-height: 1.6; }
-            table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-            th { text-align: left; padding: 12px; background: #f8fafc; border-bottom: 2px solid #e2e8f0; font-size: 12px; text-transform: uppercase; color: #64748b; }
-            td { padding: 12px; border-bottom: 1px solid #e2e8f0; }
-            .amount { text-align: right; }
-            .totals { display: flex; justify-content: flex-end; }
-            .totals-table { width: 250px; }
-            .totals-table td { padding: 8px 12px; }
-            .totals-table .total { font-weight: bold; font-size: 18px; border-top: 2px solid #0f172a; }
-            .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: center; color: #64748b; font-size: 14px; }
-            @media print {
-              body { padding: 20px; }
-            }
-          </style>
-        </head>
-        <body>
-          <div class="invoice">
-            <div class="header">
-              <div>
-                <div class="logo">PrintKit</div>
-                <p style="color: #64748b; font-size: 14px;">Demo Invoice</p>
-              </div>
-              <div class="invoice-info">
-                <div class="invoice-number">INV-2024-001</div>
-                <p>Date: ${new Date().toLocaleDateString()}</p>
-              </div>
-            </div>
-            
-            <div class="addresses">
-              <div class="address">
-                <h4>From</h4>
-                <p><strong>PrintKit Inc.</strong><br>123 Print Street<br>San Francisco, CA 94102</p>
-              </div>
-              <div class="address">
-                <h4>Bill To</h4>
-                <p><strong>John Doe</strong><br>456 Customer Ave<br>New York, NY 10001</p>
-              </div>
-            </div>
-            
-            <table>
-              <thead>
-                <tr>
-                  <th>Description</th>
-                  <th>Qty</th>
-                  <th class="amount">Price</th>
-                  <th class="amount">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>PrintKit Pro License</td>
-                  <td>1</td>
-                  <td class="amount">$99.00</td>
-                  <td class="amount">$99.00</td>
-                </tr>
-                <tr>
-                  <td>Priority Support (Annual)</td>
-                  <td>1</td>
-                  <td class="amount">$49.00</td>
-                  <td class="amount">$49.00</td>
-                </tr>
-                <tr>
-                  <td>Custom Integration</td>
-                  <td>2</td>
-                  <td class="amount">$150.00</td>
-                  <td class="amount">$300.00</td>
-                </tr>
-              </tbody>
-            </table>
-            
-            <div class="totals">
-              <table class="totals-table">
-                <tr>
-                  <td>Subtotal</td>
-                  <td class="amount">$448.00</td>
-                </tr>
-                <tr>
-                  <td>Tax (10%)</td>
-                  <td class="amount">$44.80</td>
-                </tr>
-                <tr class="total">
-                  <td>Total</td>
-                  <td class="amount">$492.80</td>
-                </tr>
-              </table>
-            </div>
-            
-            <div class="footer">
-              <p>Thank you for your business!</p>
-              <p style="margin-top: 8px;">Powered by PrintKit - printkit.oxog.dev</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `)
-    doc.close()
-    
-    iframe.onload = () => {
-      setTimeout(() => {
-        iframe.contentWindow?.print()
-        setTimeout(() => {
-          document.body.removeChild(iframe)
-          setIsPrinting(false)
-        }, 1000)
-      }, 250)
+    setError(null)
+    try {
+      await createPrinter().print(printRef.current, {
+        title: 'PrintKit Demo Invoice',
+        pageSize: 'A4',
+        margin: 15,
+        footer: 'Powered by PrintKit - printkit.oxog.dev',
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setIsPrinting(false)
+    }
+  }
+
+  // Exports the same element to a PDF file with @oxog/printkit
+  const handleDownload = async () => {
+    if (!printRef.current) return
+    setIsExporting(true)
+    setError(null)
+    try {
+      await createPDFExporter().download(printRef.current, 'printkit-demo-invoice.pdf', {
+        pageSize: 'A4',
+        margin: 15,
+        metadata: { title: 'PrintKit Demo Invoice', creator: 'PrintKit' },
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setIsExporting(false)
     }
   }
   
@@ -292,23 +190,33 @@ function LiveDemo() {
             </div>
             <span className="text-sm text-slate-400 ml-2">Live Demo</span>
           </div>
-          <button
-            onClick={handlePrint}
-            disabled={isPrinting}
-            className="flex items-center gap-2 px-4 py-1.5 bg-white text-slate-900 rounded-lg text-sm font-medium hover:bg-slate-100 transition-colors disabled:opacity-50"
-          >
-            {isPrinting ? (
-              <>
-                <div className="w-4 h-4 border-2 border-slate-400 border-t-slate-900 rounded-full animate-spin"></div>
-                Printing...
-              </>
-            ) : (
-              <>
-                <Play className="w-4 h-4" />
-                Try Print
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleDownload}
+              disabled={isExporting}
+              className="flex items-center gap-2 px-4 py-1.5 bg-slate-700 text-white rounded-lg text-sm font-medium hover:bg-slate-600 transition-colors disabled:opacity-50"
+            >
+              <Download className="w-4 h-4" />
+              {isExporting ? 'Exporting...' : 'PDF'}
+            </button>
+            <button
+              onClick={handlePrint}
+              disabled={isPrinting}
+              className="flex items-center gap-2 px-4 py-1.5 bg-white text-slate-900 rounded-lg text-sm font-medium hover:bg-slate-100 transition-colors disabled:opacity-50"
+            >
+              {isPrinting ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-slate-400 border-t-slate-900 rounded-full animate-spin"></div>
+                  Printing...
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4" />
+                  Try Print
+                </>
+              )}
+            </button>
+          </div>
         </div>
         
         <div ref={printRef} className="p-6 bg-white">
@@ -351,7 +259,7 @@ function LiveDemo() {
               <tfoot>
                 <tr className="border-t-2 border-slate-200 font-semibold text-slate-900">
                   <td className="pt-3" colSpan={2}>Total</td>
-                  <td className="pt-3 text-right">$492.80</td>
+                  <td className="pt-3 text-right">$448.00</td>
                 </tr>
               </tfoot>
             </table>
@@ -359,7 +267,9 @@ function LiveDemo() {
         </div>
         
         <div className="px-4 py-3 bg-slate-800 border-t border-slate-700 text-center">
-          <p className="text-xs text-slate-500">Click "Try Print" to see PrintKit in action</p>
+          <p className="text-xs text-slate-500">
+            {error ? `Error: ${error}` : 'Click "Try Print" or "PDF" - both run @oxog/printkit on the invoice above'}
+          </p>
         </div>
       </div>
     </motion.div>
@@ -384,7 +294,7 @@ export function Home() {
             
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800/50 rounded-full text-sm text-slate-400 mb-6 border border-slate-700">
               <Package className="w-4 h-4" />
-              v1.0.0 - Zero Dependencies - TypeScript
+              v1.1.0 - Zero Dependencies - TypeScript
             </div>
             
             <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
@@ -518,34 +428,6 @@ export function Home() {
             </div>
           </div>
           
-          {/* Try Online Links */}
-          <div className="mt-12 text-center">
-            <p className="text-slate-400 mb-4">Try it online:</p>
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <a
-                href="https://stackblitz.com/edit/printkit-demo?file=src%2Fmain.ts"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-lg text-sm hover:bg-slate-700 transition-colors border border-slate-700"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 28 28" fill="currentColor">
-                  <path d="M12.747 16.273h-7.46L18.925 1.5l-3.671 10.227h7.46L9.075 26.5l3.672-10.227z"/>
-                </svg>
-                StackBlitz
-              </a>
-              <a
-                href="https://codesandbox.io/s/printkit-demo"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-lg text-sm hover:bg-slate-700 transition-colors border border-slate-700"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M2 6l10.455-6L22.91 6 23 17.95 12.455 24 2 18V6zm2.088 2.481v4.757l3.345 1.86v3.516l3.972 2.296v-8.272L4.088 8.481zm16.739 0l-7.317 4.157v8.272l3.972-2.296V15.1l3.345-1.861V8.48zM5.134 6.601l7.303 4.144 7.32-4.18-3.871-2.197-3.41 1.945-3.43-1.968L5.133 6.6z"/>
-                </svg>
-                CodeSandbox
-              </a>
-            </div>
-          </div>
         </div>
       </section>
 
