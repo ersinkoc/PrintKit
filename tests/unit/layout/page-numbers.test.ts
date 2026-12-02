@@ -36,10 +36,14 @@ describe('page numbers in printed headers and footers', () => {
   })
 
   it('builds a margin box with CSS page counters and the template text', () => {
-    expect(buildMarginBoxCSS('<b>{title}</b> – Page {page} of {pages}', 'bottom-center', info)).toBe(
+    expect(
+      buildMarginBoxCSS('<b>{title}</b> – Page {page} of {pages}', 'bottom-center', info)
+    ).toBe(
       '@page { @bottom-center { content: "Q1 \\"Report\\" – Page " counter(page) " of " counter(pages); } }'
     )
-    expect(buildMarginBoxCSS('{page}', 'top-center', info)).toBe('@page { @top-center { content: counter(page); } }')
+    expect(buildMarginBoxCSS('{page}', 'top-center', info)).toBe(
+      '@page { @top-center { content: counter(page); } }'
+    )
     expect(buildMarginBoxCSS('{date} {time} \\', 'top-center', info)).toContain(
       `"${info.date.toLocaleDateString()} ${info.date.toLocaleTimeString()} \\\\"`
     )
@@ -53,7 +57,9 @@ describe('page numbers in printed headers and footers', () => {
   })
 
   it('keeps an empty template valid CSS', () => {
-    expect(buildMarginBoxCSS('<b></b>', 'top-center', info)).toBe('@page { @top-center { content: ""; } }')
+    expect(buildMarginBoxCSS('<b></b>', 'top-center', info)).toBe(
+      '@page { @top-center { content: ""; } }'
+    )
   })
 
   it('prints numbered templates in margin boxes on every page where supported', async () => {
@@ -66,7 +72,9 @@ describe('page numbers in printed headers and footers', () => {
       footer: 'Page {page} of {pages}',
     })
     const html = takePrintedHTML()
-    expect(html).toContain('@page { @bottom-center { content: "Page " counter(page) " of " counter(pages); } }')
+    expect(html).toContain(
+      '@page { @bottom-center { content: "Page " counter(page) " of " counter(pages); } }'
+    )
     // No in-flow copy, and no fake "1"
     expect(html).not.toContain('class="print-footer"')
     expect(html).not.toMatch(/Page 1 of 1/)
@@ -76,13 +84,20 @@ describe('page numbers in printed headers and footers', () => {
 
   it('prints numbered templates once without numbers where margin boxes are not supported', async () => {
     document.body.innerHTML = '<div id="c">x</div>'
-    await createPrinter().print('#c', { removeAfterPrint: false, footer: 'Page {page} of {pages} - {title}', title: 'T' })
+    await createPrinter().print('#c', {
+      removeAfterPrint: false,
+      footer: 'Page {page} of {pages} - {title}',
+      title: 'T',
+    })
     const html = takePrintedHTML()
     expect(html).not.toContain('@bottom-center')
     expect(html).not.toMatch(/Page 1 of 1/)
-    expect(new DOMParser().parseFromString(html, 'text/html').querySelector('.print-footer')?.textContent?.trim()).toBe(
-      'Page  of  - T'
-    )
+    expect(
+      new DOMParser()
+        .parseFromString(html, 'text/html')
+        .querySelector('.print-footer')
+        ?.textContent?.trim()
+    ).toBe('Page  of  - T')
   })
 
   it('renders function templates once with page 1 of 1', () => {
@@ -102,7 +117,9 @@ describe('printBackground', () => {
     document.body.innerHTML = '<div id="c">x</div>'
     await createPrinter().print('#c', { removeAfterPrint: false, printBackground: false })
     const html = takePrintedHTML()
-    expect(html).toMatch(/:not\(#printkit-no-background\)::before[\s\S]*background-color: transparent !important/)
+    expect(html).toMatch(
+      /:not\(#printkit-no-background\)::before[\s\S]*background-color: transparent !important/
+    )
     expect(html).toContain('background-image: none !important')
   })
 

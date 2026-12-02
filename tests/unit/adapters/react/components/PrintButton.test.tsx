@@ -26,7 +26,7 @@ describe('PrintButton component', () => {
         <PrintButton target="#print-target">Print Document</PrintButton>
       </PrintProvider>
     )
-    
+
     expect(screen.getByText('Print Document')).toBeDefined()
   })
 
@@ -36,17 +36,19 @@ describe('PrintButton component', () => {
         <PrintButton target="#print-target" />
       </PrintProvider>
     )
-    
+
     expect(screen.getByText('Print')).toBeDefined()
   })
 
   it('should apply custom className', () => {
     render(
       <PrintProvider>
-        <PrintButton className="btn-primary" target="#print-target">Print</PrintButton>
+        <PrintButton className="btn-primary" target="#print-target">
+          Print
+        </PrintButton>
       </PrintProvider>
     )
-    
+
     expect(screen.getByText('Print').className).toContain('btn-primary')
   })
 
@@ -56,7 +58,7 @@ describe('PrintButton component', () => {
         <PrintButton target="#print-target">Print</PrintButton>
       </PrintProvider>
     )
-    
+
     const button = screen.getByText('Print')
     expect(button.tagName).toBe('BUTTON')
   })
@@ -67,12 +69,12 @@ describe('PrintButton component', () => {
         <PrintButton target="#print-target">Print</PrintButton>
       </PrintProvider>
     )
-    
+
     // Wait for initialization
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     const button = screen.getByText<HTMLButtonElement>('Print')
     expect(button.disabled).toBe(false)
   })
@@ -83,51 +85,53 @@ describe('PrintButton component', () => {
         <PrintButton target="#print-target">Print</PrintButton>
       </PrintProvider>
     )
-    
+
     // Wait for initialization
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     const button = screen.getByText('Print')
-    
+
     await act(async () => {
       fireEvent.click(button)
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
   })
 
   it('should call onPrintStart', async () => {
     const onPrintStart = vi.fn()
-    
+
     render(
       <PrintProvider>
-        <PrintButton target="#print-target" onPrintStart={onPrintStart}>Print</PrintButton>
+        <PrintButton target="#print-target" onPrintStart={onPrintStart}>
+          Print
+        </PrintButton>
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     const button = screen.getByText('Print')
-    
+
     await act(async () => {
       fireEvent.click(button)
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
-    
+
     expect(onPrintStart).toHaveBeenCalled()
   })
 
   it('should call onPrintComplete on success', async () => {
     const onPrintComplete = vi.fn()
     const onPrintStart = vi.fn()
-    
+
     render(
       <PrintProvider>
-        <PrintButton 
-          target="#print-target" 
+        <PrintButton
+          target="#print-target"
           onPrintComplete={onPrintComplete}
           onPrintStart={onPrintStart}
         >
@@ -135,73 +139,73 @@ describe('PrintButton component', () => {
         </PrintButton>
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
-    
+
     const button = screen.getByText('Print')
-    
+
     // Click and wait for async operations to resolve
     await act(async () => {
       fireEvent.click(button)
       // Allow time for iframe load event and print to complete
-      await new Promise(resolve => setTimeout(resolve, 200))
+      await new Promise((resolve) => setTimeout(resolve, 200))
     })
-    
+
     // onPrintStart should be called immediately
     expect(onPrintStart).toHaveBeenCalled()
-    
+
     // Give more time for async print to complete
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 500))
+      await new Promise((resolve) => setTimeout(resolve, 500))
     })
-    
+
     // onPrintComplete should be called after print resolves
     expect(onPrintComplete).toHaveBeenCalled()
   })
 
   it('should accept targetRef', async () => {
     const targetRef = createRef<HTMLDivElement>()
-    
+
     render(
       <PrintProvider>
         <div ref={targetRef}>Target content</div>
         <PrintButton targetRef={targetRef}>Print</PrintButton>
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     const button = screen.getByText('Print')
-    
+
     await act(async () => {
       fireEvent.click(button)
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
   })
 
   it('should log error when no target specified', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    
+
     render(
       <PrintProvider>
         <PrintButton>Print</PrintButton>
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     const button = screen.getByText('Print')
-    
+
     await act(async () => {
       fireEvent.click(button)
     })
-    
+
     expect(consoleSpy).toHaveBeenCalledWith('PrintButton: No target specified')
     consoleSpy.mockRestore()
   })
@@ -219,50 +223,54 @@ describe('PrintButton component', () => {
         />
       </PrintProvider>
     )
-    
+
     expect(screen.getByText('Custom Button')).toBeDefined()
   })
 
   it('should be disabled when manually set', () => {
     render(
       <PrintProvider>
-        <PrintButton target="#print-target" disabled>Print</PrintButton>
+        <PrintButton target="#print-target" disabled>
+          Print
+        </PrintButton>
       </PrintProvider>
     )
-    
+
     const button = screen.getByText<HTMLButtonElement>('Print')
     expect(button.disabled).toBe(true)
   })
 
   it('should call original onClick handler', async () => {
     const onClick = vi.fn()
-    
+
     render(
       <PrintProvider>
-        <PrintButton target="#print-target" onClick={onClick}>Print</PrintButton>
+        <PrintButton target="#print-target" onClick={onClick}>
+          Print
+        </PrintButton>
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     const button = screen.getByText('Print')
-    
+
     await act(async () => {
       fireEvent.click(button)
     })
-    
+
     expect(onClick).toHaveBeenCalled()
   })
 
   it('should call onPrintError when print fails', async () => {
     const onPrintError = vi.fn()
     const onPrintStart = vi.fn()
-    
+
     render(
       <PrintProvider>
-        <PrintButton 
+        <PrintButton
           target="#non-existent-target"
           onPrintStart={onPrintStart}
           onPrintError={onPrintError}
@@ -271,32 +279,38 @@ describe('PrintButton component', () => {
         </PrintButton>
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     const button = screen.getByText('Print')
-    
+
     await act(async () => {
       fireEvent.click(button)
-      await new Promise(resolve => setTimeout(resolve, 200))
+      await new Promise((resolve) => setTimeout(resolve, 200))
     })
-    
+
     expect(onPrintStart).toHaveBeenCalled()
     expect(onPrintError).toHaveBeenCalled()
   })
 
   it('should use render prop with print function', async () => {
     const printFn = vi.fn()
-    
+
     render(
       <PrintProvider>
         <PrintButton
           target="#print-target"
           render={({ print, isPrinting, error }) => (
             <div>
-              <button onClick={() => { printFn(); void print(); }} data-testid="custom-btn">
+              <button
+                onClick={() => {
+                  printFn()
+                  void print()
+                }}
+                data-testid="custom-btn"
+              >
                 {isPrinting ? 'Printing...' : 'Custom Print'}
               </button>
               {error && <span data-testid="error">{error.message}</span>}
@@ -305,20 +319,20 @@ describe('PrintButton component', () => {
         />
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     const button = screen.getByTestId('custom-btn')
     expect(button).toBeDefined()
     expect(screen.getByText('Custom Print')).toBeDefined()
-    
+
     await act(async () => {
       fireEvent.click(button)
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
-    
+
     expect(printFn).toHaveBeenCalled()
   })
 
@@ -334,19 +348,19 @@ describe('PrintButton component', () => {
         />
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     const button = screen.getByTestId('no-target-btn')
-    
+
     // Should not throw when clicking with no target
     await act(async () => {
       fireEvent.click(button)
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
-    
+
     expect(button).toBeDefined()
   })
 })

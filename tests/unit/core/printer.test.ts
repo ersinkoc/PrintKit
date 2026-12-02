@@ -182,9 +182,9 @@ describe('Printer', () => {
           name: 'John',
           address: {
             city: 'NYC',
-            zip: 10001
-          }
-        }
+            zip: 10001,
+          },
+        },
       }
       await expect(printer.printJSON(data)).resolves.toBeUndefined()
     })
@@ -200,7 +200,10 @@ describe('Printer', () => {
       const printer = createPrinter()
       const tableData = {
         headers: ['ID', 'Name'],
-        rows: [['1', 'Alice'], ['2', 'Bob']],
+        rows: [
+          ['1', 'Alice'],
+          ['2', 'Bob'],
+        ],
       }
       await expect(printer.printTable(tableData, { title: 'User List' })).resolves.toBeUndefined()
     })
@@ -210,14 +213,14 @@ describe('Printer', () => {
     it('should warn when printing not supported on construction', () => {
       const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const originalPrint = window.print
-      
+
       // @ts-expect-error - testing undefined print
       delete window.print
-      
+
       createPrinter()
-      
+
       expect(consoleSpy).toHaveBeenCalledWith('Printing is not supported in this environment')
-      
+
       window.print = originalPrint
       consoleSpy.mockRestore()
     })
@@ -240,7 +243,10 @@ describe('Printer', () => {
           () => printer.printTable({ headers: ['A'], rows: [['1']] }),
         ]
         for (const call of calls) {
-          await expect(call()).rejects.toMatchObject({ name: 'PrintError', code: 'PRINT_NOT_SUPPORTED' })
+          await expect(call()).rejects.toMatchObject({
+            name: 'PrintError',
+            code: 'PRINT_NOT_SUPPORTED',
+          })
         }
       } finally {
         window.print = originalPrint
@@ -264,7 +270,9 @@ describe('Printer', () => {
       expect(emptyHTML).toHaveBeenCalledTimes(1)
 
       const badTable = vi.fn()
-      await expect(printer.printTable({ headers: [], rows: [] }, { onError: badTable })).rejects.toThrow()
+      await expect(
+        printer.printTable({ headers: [], rows: [] }, { onError: badTable })
+      ).rejects.toThrow()
       expect(badTable).toHaveBeenCalledTimes(1)
     })
 
@@ -292,7 +300,9 @@ describe('Printer', () => {
         await printer.print('#ok', { pageSize: 'Letter' })
         expect(warn).not.toHaveBeenCalled()
         await printer.print('#ok', { pageSize: { width: 100 } as unknown as PageSize })
-        expect(warn).toHaveBeenCalledWith('Custom page size must have width and height. Using default.')
+        expect(warn).toHaveBeenCalledWith(
+          'Custom page size must have width and height. Using default.'
+        )
       } finally {
         warn.mockRestore()
       }

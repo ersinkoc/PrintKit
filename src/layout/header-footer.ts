@@ -52,10 +52,7 @@ export function renderHeaderFooter(
 /**
  * Builds the header HTML with styling
  */
-export function buildHeaderHTML(
-  content: string,
-  options: { fixed?: boolean } = {}
-): string {
+export function buildHeaderHTML(content: string, options: { fixed?: boolean } = {}): string {
   if (!content) {
     return ''
   }
@@ -83,10 +80,7 @@ export function buildHeaderHTML(
 /**
  * Builds the footer HTML with styling
  */
-export function buildFooterHTML(
-  content: string,
-  options: { fixed?: boolean } = {}
-): string {
+export function buildFooterHTML(content: string, options: { fixed?: boolean } = {}): string {
   if (!content) {
     return ''
   }

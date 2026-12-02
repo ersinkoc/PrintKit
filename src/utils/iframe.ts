@@ -24,10 +24,7 @@ export function createPrintIframe(): HTMLIFrameElement {
 /**
  * Waits for an iframe to fully load
  */
-export function waitForIframeLoad(
-  iframe: HTMLIFrameElement,
-  timeout = 30000
-): Promise<void> {
+export function waitForIframeLoad(iframe: HTMLIFrameElement, timeout = 30000): Promise<void> {
   return new Promise((resolve, reject) => {
     const timeoutId = setTimeout(() => {
       iframe.onload = null
@@ -55,10 +52,7 @@ export function waitForIframeLoad(
 /**
  * Writes content to an iframe document
  */
-export function writeToIframe(
-  iframe: HTMLIFrameElement,
-  content: string
-): void {
+export function writeToIframe(iframe: HTMLIFrameElement, content: string): void {
   const doc = iframe.contentDocument ?? iframe.contentWindow?.document
   if (!doc) {
     throw createPrintError('IFRAME_LOAD_FAILED', 'Cannot access iframe document')

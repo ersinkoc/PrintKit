@@ -13,9 +13,7 @@ export function createCanvas(width: number, height: number): HTMLCanvasElement {
 /**
  * Gets a 2D rendering context from a canvas
  */
-export function getContext2D(
-  canvas: HTMLCanvasElement
-): CanvasRenderingContext2D {
+export function getContext2D(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const ctx = canvas.getContext('2d')
   if (!ctx) {
     throw createPrintError('PDF_EXPORT_FAILED', 'Cannot get canvas 2D context')
@@ -26,10 +24,7 @@ export function getContext2D(
 /**
  * Converts canvas to JPEG data URL
  */
-export function canvasToJPEG(
-  canvas: HTMLCanvasElement,
-  quality = 0.92
-): string {
+export function canvasToJPEG(canvas: HTMLCanvasElement, quality = 0.92): string {
   return canvas.toDataURL('image/jpeg', quality)
 }
 

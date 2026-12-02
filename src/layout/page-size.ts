@@ -74,10 +74,7 @@ export function getPageDimensions(
 /**
  * Builds CSS for @page rule
  */
-export function buildPageCSS(
-  size: PageSize,
-  orientation: Orientation = 'portrait'
-): string {
+export function buildPageCSS(size: PageSize, orientation: Orientation = 'portrait'): string {
   const dimensions = getPageDimensions(size, orientation)
 
   return `

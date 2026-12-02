@@ -75,10 +75,7 @@ export const PRINT_DOCUMENT_CSP = "script-src 'none'; base-uri 'none'"
 /**
  * Builds the complete print document
  */
-export function buildPrintDocument(
-  content: string,
-  options: PrintOptions = {}
-): PrintDocument {
+export function buildPrintDocument(content: string, options: PrintOptions = {}): PrintDocument {
   const pageSize = options.pageSize ?? DEFAULT_PRINT_OPTIONS.pageSize
   const orientation = options.orientation ?? DEFAULT_PRINT_OPTIONS.orientation
   const dimensions = getPageDimensions(pageSize, orientation)
@@ -153,10 +150,7 @@ export function buildPrintHTML(doc: PrintDocument, options: PrintOptions = {}): 
 /**
  * Prints content using an iframe
  */
-export async function printContent(
-  html: string,
-  options: PrintOptions = {}
-): Promise<void> {
+export async function printContent(html: string, options: PrintOptions = {}): Promise<void> {
   let iframe: HTMLIFrameElement | null = null
 
   try {
@@ -187,10 +181,7 @@ export async function printContent(
 /**
  * Prints an element or elements
  */
-export async function printElement(
-  target: PrintTarget,
-  options: PrintOptions = {}
-): Promise<void> {
+export async function printElement(target: PrintTarget, options: PrintOptions = {}): Promise<void> {
   // Resolve target to elements
   const elements = resolveTargetOrThrow(target)
 

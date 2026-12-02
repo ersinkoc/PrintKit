@@ -62,7 +62,8 @@ describe('printing behavior', () => {
 
   describe('canvas and images', () => {
     it('prints canvas content as an image', async () => {
-      document.body.innerHTML = '<div id="chart"><canvas id="c" class="chart" width="50" height="40"></canvas></div>'
+      document.body.innerHTML =
+        '<div id="chart"><canvas id="c" class="chart" width="50" height="40"></canvas></div>'
       const canvas = document.getElementById('c') as HTMLCanvasElement
       canvas.toDataURL = vi.fn().mockReturnValue('data:image/png;base64,AAAA')
 
@@ -86,7 +87,8 @@ describe('printing behavior', () => {
     })
 
     it('does not wait forever for off-screen lazy images and loads them eagerly', async () => {
-      document.body.innerHTML = '<div id="lazy"><img loading="lazy" src="/below-the-fold.png"></div>'
+      document.body.innerHTML =
+        '<div id="lazy"><img loading="lazy" src="/below-the-fold.png"></div>'
       Object.defineProperty(document.querySelector('img'), 'complete', { value: false })
 
       await createPrinter().print('#lazy', { removeAfterPrint: false })
@@ -144,7 +146,9 @@ describe('printing behavior', () => {
         return el
       })
       try {
-        await expect(createPrintableIframe('<p>x</p>')).rejects.toThrow('Cannot access iframe document')
+        await expect(createPrintableIframe('<p>x</p>')).rejects.toThrow(
+          'Cannot access iframe document'
+        )
       } finally {
         spy.mockRestore()
       }
@@ -254,11 +258,19 @@ describe('printing behavior', () => {
         const html = takePrintedHTML()
         const doc = parse(html)
 
-        const links = Array.from(doc.querySelectorAll('link[rel="stylesheet"]')).map((l) => l.getAttribute('href'))
+        const links = Array.from(doc.querySelectorAll('link[rel="stylesheet"]')).map((l) =>
+          l.getAttribute('href')
+        )
         expect(links).toEqual([`${window.location.origin}/reports/report.css`])
         expect(html).not.toContain('favicon')
-        expect(Array.from(doc.querySelectorAll('style')).some((s) => s.textContent?.includes('h1{color:red}'))).toBe(true)
-        expect(Array.from(doc.querySelectorAll('style')).some((s) => s.textContent?.includes('<link'))).toBe(false)
+        expect(
+          Array.from(doc.querySelectorAll('style')).some((s) =>
+            s.textContent?.includes('h1{color:red}')
+          )
+        ).toBe(true)
+        expect(
+          Array.from(doc.querySelectorAll('style')).some((s) => s.textContent?.includes('<link'))
+        ).toBe(false)
         expect(doc.querySelector('script')).toBeNull()
         expect(doc.querySelector('main h1')?.textContent).toBe('Report')
       })
@@ -267,7 +279,10 @@ describe('printing behavior', () => {
 
   describe('input validation', () => {
     it('rejects values that JSON cannot represent with a PrintError', async () => {
-      await expect(printJSON(() => 1)).rejects.toMatchObject({ name: 'PrintError', code: 'UNKNOWN' })
+      await expect(printJSON(() => 1)).rejects.toMatchObject({
+        name: 'PrintError',
+        code: 'UNKNOWN',
+      })
       await expect(printJSON(Symbol('s'))).rejects.toBeInstanceOf(PrintError)
     })
 
@@ -275,7 +290,9 @@ describe('printing behavior', () => {
       const printableRef = { print: () => Promise.resolve(), getElement: () => null }
       expect(resolveElement(printableRef as unknown as HTMLElement)).toBeNull()
       expect(resolveElement(null as unknown as HTMLElement)).toBeNull()
-      await expect(createPrinter().print(printableRef as unknown as HTMLElement)).rejects.toMatchObject({
+      await expect(
+        createPrinter().print(printableRef as unknown as HTMLElement)
+      ).rejects.toMatchObject({
         code: 'ELEMENT_NOT_FOUND',
       })
     })

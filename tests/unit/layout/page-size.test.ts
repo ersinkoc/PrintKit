@@ -82,7 +82,10 @@ describe('page-size utilities', () => {
     })
 
     it('falls back to A4 for a custom size missing a side', () => {
-      expect(getPageDimensions({ width: 100 } as unknown as PageSize)).toEqual({ width: '210mm', height: '297mm' })
+      expect(getPageDimensions({ width: 100 } as unknown as PageSize)).toEqual({
+        width: '210mm',
+        height: '297mm',
+      })
       expect(getPageDimensions({ height: 50 } as unknown as PageSize, 'landscape')).toEqual({
         width: '297mm',
         height: '210mm',

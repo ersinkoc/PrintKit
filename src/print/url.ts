@@ -53,10 +53,7 @@ export async function fetchURLContent(url: string): Promise<string> {
 /**
  * Prints content from a URL
  */
-export async function printURL(
-  url: string,
-  options: PrintOptions = {}
-): Promise<void> {
+export async function printURL(url: string, options: PrintOptions = {}): Promise<void> {
   // Validate URL
   validateURL(url)
 
@@ -150,10 +147,7 @@ export async function printURLViaIframe(
         resolve()
       } catch {
         cleanup()
-        const printError = createPrintError(
-          'IFRAME_LOAD_FAILED',
-          'Failed to print URL content'
-        )
+        const printError = createPrintError('IFRAME_LOAD_FAILED', 'Failed to print URL content')
         if (options.onError) {
           options.onError(printError)
         }

@@ -215,7 +215,15 @@ const ALLOWED_SVG_ATTRIBUTES = new Set(
 )
 
 /** Attributes holding a URL */
-const URL_ATTRIBUTE_NAMES = new Set(['href', 'xlink:href', 'src', 'action', 'cite', 'poster', 'background'])
+const URL_ATTRIBUTE_NAMES = new Set([
+  'href',
+  'xlink:href',
+  'src',
+  'action',
+  'cite',
+  'poster',
+  'background',
+])
 
 /** Elements whose `src`/`href` loads an image or media file (data: and blob: URLs allowed) */
 const MEDIA_ELEMENTS = new Set(['img', 'source', 'video', 'audio', 'track', 'input'])
@@ -310,7 +318,10 @@ function judgeElement(element: Element, parent: Node): ElementVerdict {
   if (DROPPED_WITH_CONTENT.has(name)) {
     return 'drop'
   }
-  if (name === 'link' && !(element.getAttribute('rel') ?? '').toLowerCase().split(/\s+/).includes('stylesheet')) {
+  if (
+    name === 'link' &&
+    !(element.getAttribute('rel') ?? '').toLowerCase().split(/\s+/).includes('stylesheet')
+  ) {
     return 'drop'
   }
   return ALLOWED_HTML_ELEMENTS.has(name) ? 'keep' : 'unwrap'
@@ -381,7 +392,10 @@ export function sanitizeHTML(html: string): string {
     return escapeHTML(html)
   }
   const parseBody = (markup: string): HTMLElement =>
-    new DOMParser().parseFromString(`<!DOCTYPE html><html><head></head><body>${markup}</body></html>`, 'text/html').body
+    new DOMParser().parseFromString(
+      `<!DOCTYPE html><html><head></head><body>${markup}</body></html>`,
+      'text/html'
+    ).body
 
   let current = String(html)
   for (let pass = 0; pass < MAX_SANITIZE_PASSES; pass++) {

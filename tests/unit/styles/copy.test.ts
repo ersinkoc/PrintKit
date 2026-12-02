@@ -23,7 +23,7 @@ describe('Style copying utilities', () => {
   describe('copyLinkedStylesheets', () => {
     it('should return empty array when no linked stylesheets', () => {
       const links = copyLinkedStylesheets()
-      
+
       expect(links).toEqual([])
     })
 
@@ -39,7 +39,7 @@ describe('Style copying utilities', () => {
       document.head.appendChild(link2)
 
       const links = copyLinkedStylesheets()
-      
+
       expect(links.length).toBe(2)
       expect(links[0]).toContain('href="https://example.com/styles.css"')
       expect(links[1]).toContain('rel="stylesheet"')
@@ -52,7 +52,7 @@ describe('Style copying utilities', () => {
       document.head.appendChild(link)
 
       const links = copyLinkedStylesheets()
-      
+
       expect(links.length).toBe(0)
     })
 
@@ -62,7 +62,7 @@ describe('Style copying utilities', () => {
       document.head.appendChild(link)
 
       const links = copyLinkedStylesheets()
-      
+
       expect(links.length).toBe(0)
     })
   })
@@ -70,7 +70,7 @@ describe('Style copying utilities', () => {
   describe('copyInlineStyles', () => {
     it('should return empty array when no inline styles', () => {
       const styles = copyInlineStyles()
-      
+
       expect(styles).toEqual([])
     })
 
@@ -80,7 +80,7 @@ describe('Style copying utilities', () => {
       document.head.appendChild(style)
 
       const styles = copyInlineStyles()
-      
+
       expect(styles.length).toBe(1)
       expect(styles[0]).toContain('body { color: red; }')
     })
@@ -95,7 +95,7 @@ describe('Style copying utilities', () => {
       document.head.appendChild(style2)
 
       const styles = copyInlineStyles()
-      
+
       expect(styles.length).toBe(2)
     })
 
@@ -106,7 +106,7 @@ describe('Style copying utilities', () => {
       document.head.appendChild(style)
 
       const styles = copyInlineStyles()
-      
+
       expect(styles.length).toBe(0)
     })
 
@@ -116,7 +116,7 @@ describe('Style copying utilities', () => {
       document.head.appendChild(style)
 
       const styles = copyInlineStyles()
-      
+
       expect(styles.length).toBe(0)
     })
   })
@@ -133,7 +133,7 @@ describe('Style copying utilities', () => {
       document.head.appendChild(style)
 
       const styles = copyPageStyles()
-      
+
       expect(styles.length).toBe(2)
     })
   })
@@ -150,14 +150,14 @@ describe('Style copying utilities', () => {
       document.head.appendChild(style)
 
       const html = buildCopiedStylesHTML()
-      
+
       expect(html).toContain('href=')
       expect(html).toContain('body { margin: 0; }')
     })
 
     it('should return empty string when no styles', () => {
       const html = buildCopiedStylesHTML()
-      
+
       expect(html).toBe('')
     })
   })
@@ -170,9 +170,9 @@ describe('Style copying utilities', () => {
       document.body.appendChild(element)
 
       const css = getComputedStylesCSS(element)
-      
+
       expect(css).toContain('color')
-      
+
       element.remove()
     })
 
@@ -181,9 +181,9 @@ describe('Style copying utilities', () => {
       document.body.appendChild(element)
 
       const css = getComputedStylesCSS(element)
-      
+
       expect(typeof css).toBe('string')
-      
+
       element.remove()
     })
   })
@@ -200,10 +200,10 @@ describe('Style copying utilities', () => {
       document.head.appendChild(style)
 
       inlineComputedStyles(element)
-      
+
       // The element should now have inline styles
       expect(element.style.length).toBeGreaterThan(0)
-      
+
       element.remove()
     })
   })
@@ -212,15 +212,15 @@ describe('Style copying utilities', () => {
     it('should apply styles to element and all children', () => {
       const parent = document.createElement('div')
       parent.className = 'parent'
-      
+
       const child1 = document.createElement('span')
       child1.className = 'child'
       parent.appendChild(child1)
-      
+
       const child2 = document.createElement('p')
       child2.className = 'child'
       parent.appendChild(child2)
-      
+
       document.body.appendChild(parent)
 
       const style = document.createElement('style')
@@ -231,12 +231,12 @@ describe('Style copying utilities', () => {
       document.head.appendChild(style)
 
       inlineAllStyles(parent)
-      
+
       // All elements should have inline styles
       expect(parent.style.length).toBeGreaterThan(0)
       expect(child1.style.length).toBeGreaterThan(0)
       expect(child2.style.length).toBeGreaterThan(0)
-      
+
       parent.remove()
     })
 
@@ -245,14 +245,14 @@ describe('Style copying utilities', () => {
       const level1 = document.createElement('div')
       const level2 = document.createElement('div')
       const level3 = document.createElement('span')
-      
+
       level2.appendChild(level3)
       level1.appendChild(level2)
       root.appendChild(level1)
       document.body.appendChild(root)
 
       expect(() => inlineAllStyles(root)).not.toThrow()
-      
+
       root.remove()
     })
 
@@ -262,7 +262,7 @@ describe('Style copying utilities', () => {
       document.body.appendChild(parent)
 
       expect(() => inlineAllStyles(parent)).not.toThrow()
-      
+
       parent.remove()
     })
   })

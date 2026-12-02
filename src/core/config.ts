@@ -20,10 +20,7 @@ export const DEFAULT_OPTIONS: Required<
 /**
  * Merges user options with defaults
  */
-export function mergeOptions(
-  defaults: PrintOptions,
-  options?: PrintOptions
-): PrintOptions {
+export function mergeOptions(defaults: PrintOptions, options?: PrintOptions): PrintOptions {
   if (!options) {
     return { ...defaults }
   }
@@ -32,10 +29,7 @@ export function mergeOptions(
     ...defaults,
     ...options,
     // Deep merge for margin if both have it
-    margin:
-      options.margin !== undefined
-        ? options.margin
-        : defaults.margin,
+    margin: options.margin !== undefined ? options.margin : defaults.margin,
     // Merge styles arrays if both are arrays
     styles: mergeStyles(defaults.styles, options.styles),
     styleSheets: mergeArrays(defaults.styleSheets, options.styleSheets),
@@ -65,10 +59,7 @@ function mergeStyles(
 /**
  * Merges arrays
  */
-function mergeArrays<T>(
-  defaults?: T[],
-  options?: T[]
-): T[] | undefined {
+function mergeArrays<T>(defaults?: T[], options?: T[]): T[] | undefined {
   if (!options) {
     return defaults
   }

@@ -19,9 +19,7 @@ export interface NormalizedMargins {
 /**
  * Normalizes margin options to a complete MarginOptions object
  */
-export function normalizeMargins(
-  margin?: number | string | MarginOptions
-): NormalizedMargins {
+export function normalizeMargins(margin?: number | string | MarginOptions): NormalizedMargins {
   if (margin === undefined) {
     const value = normalizeUnit(DEFAULT_MARGIN)
     return { top: value, right: value, bottom: value, left: value }

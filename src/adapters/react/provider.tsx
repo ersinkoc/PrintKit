@@ -25,9 +25,7 @@ export function PrintProvider({
   defaultOptions: initialOptions,
   children,
 }: PrintProviderProps): React.JSX.Element {
-  const [defaultOptions, setDefaultOptionsState] = useState<PrintOptions>(
-    initialOptions ?? {}
-  )
+  const [defaultOptions, setDefaultOptionsState] = useState<PrintOptions>(initialOptions ?? {})
 
   const setDefaultOptions = useCallback((options: PrintOptions) => {
     setDefaultOptionsState((prev) => ({ ...prev, ...options }))
@@ -41,9 +39,5 @@ export function PrintProvider({
     [defaultOptions, setDefaultOptions]
   )
 
-  return (
-    <PrintContext.Provider value={value}>
-      {children}
-    </PrintContext.Provider>
-  )
+  return <PrintContext.Provider value={value}>{children}</PrintContext.Provider>
 }

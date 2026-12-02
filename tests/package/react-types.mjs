@@ -12,18 +12,43 @@ const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args) => execFileSync(command, args, { stdio: 'inherit' })
 const install = (...specs) =>
-  run(npm, ['install', '--prefer-offline', '--ignore-scripts', '--no-audit', '--no-fund', '--no-package-lock', ...specs])
+  run(npm, [
+    'install',
+    '--prefer-offline',
+    '--ignore-scripts',
+    '--no-audit',
+    '--no-fund',
+    '--no-package-lock',
+    ...specs,
+  ])
 
 copyFileSync(join(root, 'tests/package/react-types.tsx'), 'react-types.tsx')
 const tsc = () =>
   run(process.execPath, [
     join(root, 'node_modules/typescript/bin/tsc'),
-    '--noEmit', '--strict', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--jsx', 'react-jsx',
-    '--lib', 'ES2020,DOM', '--skipLibCheck', 'false', '--types', 'node', '--typeRoots', join(root, 'node_modules/@types'),
+    '--noEmit',
+    '--strict',
+    '--module',
+    'NodeNext',
+    '--moduleResolution',
+    'NodeNext',
+    '--jsx',
+    'react-jsx',
+    '--lib',
+    'ES2020,DOM',
+    '--skipLibCheck',
+    'false',
+    '--types',
+    'node',
+    '--typeRoots',
+    join(root, 'node_modules/@types'),
     'react-types.tsx',
   ])
 
-install(`@types/react@${manifest.devDependencies['@types/react']}`, `@types/react-dom@${manifest.devDependencies['@types/react-dom']}`)
+install(
+  `@types/react@${manifest.devDependencies['@types/react']}`,
+  `@types/react-dom@${manifest.devDependencies['@types/react-dom']}`
+)
 tsc()
 install('@types/react@19', '@types/react-dom@19')
 tsc()

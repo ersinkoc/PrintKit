@@ -2,11 +2,15 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type * as SnapshotModule from '../../../src/utils/snapshot'
 
 // tests/setup.ts replaces renderElementPages for the other suites; use the real one here
-const snapshot = await vi.importActual<typeof SnapshotModule>(
-  '../../../src/utils/snapshot'
-)
-const { getContentBox, inlineComputedStyleTree, snapshotElement, renderElementPages, loadSVGImage, embedImages } =
-  snapshot
+const snapshot = await vi.importActual<typeof SnapshotModule>('../../../src/utils/snapshot')
+const {
+  getContentBox,
+  inlineComputedStyleTree,
+  snapshotElement,
+  renderElementPages,
+  loadSVGImage,
+  embedImages,
+} = snapshot
 
 const layout = {
   pageWidth: 800,
@@ -45,7 +49,9 @@ describe('element snapshot rendering', () => {
 
   it('computes the printable box inside the margins', () => {
     expect(getContentBox(layout)).toEqual({ width: 700, height: 900 })
-    expect(getContentBox({ ...layout, margins: { top: 600, right: 500, bottom: 600, left: 500 } })).toEqual({
+    expect(
+      getContentBox({ ...layout, margins: { top: 600, right: 500, bottom: 600, left: 500 } })
+    ).toEqual({
       width: 1,
       height: 1,
     })
@@ -87,12 +93,21 @@ describe('element snapshot rendering', () => {
   it('splits tall content into pages and draws each inside the margins', async () => {
     document.body.innerHTML = '<div id="doc">tall</div>'
     const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollHeight')
-    Object.defineProperty(Element.prototype, 'scrollHeight', { configurable: true, get: () => 2000 })
-    const ctx = HTMLCanvasElement.prototype.getContext('2d') as unknown as { drawImage: ReturnType<typeof vi.fn> }
+    Object.defineProperty(Element.prototype, 'scrollHeight', {
+      configurable: true,
+      get: () => 2000,
+    })
+    const ctx = HTMLCanvasElement.prototype.getContext('2d') as unknown as {
+      drawImage: ReturnType<typeof vi.fn>
+    }
     ctx.drawImage.mockClear()
     const onPage = vi.fn()
     try {
-      const pages = await renderElementPages(document.getElementById('doc') as HTMLElement, layout, onPage)
+      const pages = await renderElementPages(
+        document.getElementById('doc') as HTMLElement,
+        layout,
+        onPage
+      )
       expect(pages).toHaveLength(3)
       expect(pages[0]?.width).toBe(1600)
       expect(pages[0]?.height).toBe(2000)
@@ -102,7 +117,9 @@ describe('element snapshot rendering', () => {
         [2, 3],
       ])
       // Each page shows its own slice of the content
-      const viewBoxes = loadedURLs.map((url) => /viewBox%3D%220%20(\d+)%20700%20(\d+)%22/.exec(url)?.slice(1))
+      const viewBoxes = loadedURLs.map((url) =>
+        /viewBox%3D%220%20(\d+)%20700%20(\d+)%22/.exec(url)?.slice(1)
+      )
       expect(viewBoxes).toEqual([
         ['0', '900'],
         ['900', '900'],
@@ -118,7 +135,9 @@ describe('element snapshot rendering', () => {
   it('fails with a PrintError when the browser cannot render the snapshot', async () => {
     imageBehavior = 'error'
     document.body.innerHTML = '<div id="doc">x</div>'
-    await expect(renderElementPages(document.getElementById('doc') as HTMLElement, layout)).rejects.toMatchObject({
+    await expect(
+      renderElementPages(document.getElementById('doc') as HTMLElement, layout)
+    ).rejects.toMatchObject({
       code: 'PDF_EXPORT_FAILED',
     })
   })

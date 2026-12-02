@@ -9,7 +9,7 @@ describe('NoPrint component', () => {
         <p>Screen only content</p>
       </NoPrint>
     )
-    
+
     expect(screen.getByText('Screen only content')).toBeDefined()
   })
 
@@ -19,7 +19,7 @@ describe('NoPrint component', () => {
         <p>Content</p>
       </NoPrint>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.className).toContain('print-hide')
   })
@@ -30,7 +30,7 @@ describe('NoPrint component', () => {
         <p>Content</p>
       </NoPrint>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.className).toContain('custom')
     expect(wrapper.className).toContain('print-hide')
@@ -42,7 +42,7 @@ describe('NoPrint component', () => {
         <p>Content</p>
       </NoPrint>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.tagName).toBe('DIV')
   })
@@ -53,7 +53,7 @@ describe('NoPrint component', () => {
         <p>Content</p>
       </NoPrint>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.tagName).toBe('NAV')
   })
@@ -64,7 +64,7 @@ describe('NoPrint component', () => {
         <p>Content</p>
       </NoPrint>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.style.color).toBe('blue')
   })
@@ -76,7 +76,7 @@ describe('NoPrint component', () => {
         <p>Second</p>
       </NoPrint>
     )
-    
+
     expect(screen.getByText('First')).toBeDefined()
     expect(screen.getByText('Second')).toBeDefined()
   })
@@ -87,7 +87,7 @@ describe('NoPrint component', () => {
         <p>Content</p>
       </NoPrint>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper).not.toBeNull()
     expect(wrapper.textContent).toBe('Content')

@@ -113,10 +113,7 @@ export async function printHTML(
 /**
  * Creates a printable HTML wrapper for content
  */
-export function wrapInHTMLDocument(
-  content: string,
-  title = 'Print Document'
-): string {
+export function wrapInHTMLDocument(content: string, title = 'Print Document'): string {
   return `
     <!DOCTYPE html>
     <html>

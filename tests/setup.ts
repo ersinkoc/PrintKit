@@ -45,9 +45,9 @@ if (typeof window !== 'undefined') {
   // A plain wrapper, not a spy: since vitest 3, vi.spyOn on an existing spy
   // returns that same spy, so tests that spy on createElement themselves would
   // replace (and on restore, remove) this iframe mock instead of layering on it.
-  document.createElement = ((tagName: string) => {
+  document.createElement = (tagName: string) => {
     const element = originalCreateElement(tagName)
-  
+
     if (tagName.toLowerCase() === 'iframe') {
       const mockDoc = {
         open: vi.fn(),
@@ -55,7 +55,7 @@ if (typeof window !== 'undefined') {
         close: vi.fn(),
         body: { textContent: '' },
       }
-    
+
       // Mock contentWindow
       Object.defineProperty(element, 'contentWindow', {
         value: {
@@ -72,23 +72,23 @@ if (typeof window !== 'undefined') {
         },
         writable: true,
       })
-    
+
       // Mock contentDocument
       Object.defineProperty(element, 'contentDocument', {
         value: mockDoc,
         writable: true,
       })
-    
+
       // Trigger onload immediately after appending to DOM
-        setTimeout(() => {
+      setTimeout(() => {
         if (element.onload) {
           element.onload(new Event('load'))
         }
       }, 5)
     }
-  
+
     return element
-  })
+  }
 
   // Mock matchMedia
   Object.defineProperty(window, 'matchMedia', {

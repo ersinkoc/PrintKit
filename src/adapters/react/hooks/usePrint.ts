@@ -59,83 +59,74 @@ export function usePrint(options?: PrintOptions): UsePrintResult {
     }
   }, [])
 
-  const print = useCallback(
-    async (target: PrintTarget, printOptions?: PrintOptions) => {
-      if (!printerRef.current) {
-        setError(new PrintError('PRINT_NOT_SUPPORTED', 'Printer not initialized'))
-        return
-      }
+  const print = useCallback(async (target: PrintTarget, printOptions?: PrintOptions) => {
+    if (!printerRef.current) {
+      setError(new PrintError('PRINT_NOT_SUPPORTED', 'Printer not initialized'))
+      return
+    }
 
-      setIsPrinting(true)
-      setError(null)
+    setIsPrinting(true)
+    setError(null)
 
-      try {
-        await printerRef.current.print(target, mergeOptions(optionsRef.current, printOptions))
-      } catch (e) {
-        const printError =
-          e instanceof PrintError
-            ? e
-            : new PrintError('UNKNOWN', e instanceof Error ? e.message : 'Unknown error')
-        setError(printError)
-        throw printError
-      } finally {
-        setIsPrinting(false)
-      }
-    },
-    []
-  )
+    try {
+      await printerRef.current.print(target, mergeOptions(optionsRef.current, printOptions))
+    } catch (e) {
+      const printError =
+        e instanceof PrintError
+          ? e
+          : new PrintError('UNKNOWN', e instanceof Error ? e.message : 'Unknown error')
+      setError(printError)
+      throw printError
+    } finally {
+      setIsPrinting(false)
+    }
+  }, [])
 
-  const printHTML = useCallback(
-    async (html: string, printOptions?: PrintOptions) => {
-      if (!printerRef.current) {
-        setError(new PrintError('PRINT_NOT_SUPPORTED', 'Printer not initialized'))
-        return
-      }
+  const printHTML = useCallback(async (html: string, printOptions?: PrintOptions) => {
+    if (!printerRef.current) {
+      setError(new PrintError('PRINT_NOT_SUPPORTED', 'Printer not initialized'))
+      return
+    }
 
-      setIsPrinting(true)
-      setError(null)
+    setIsPrinting(true)
+    setError(null)
 
-      try {
-        await printerRef.current.printHTML(html, mergeOptions(optionsRef.current, printOptions))
-      } catch (e) {
-        const printError =
-          e instanceof PrintError
-            ? e
-            : new PrintError('UNKNOWN', e instanceof Error ? e.message : 'Unknown error')
-        setError(printError)
-        throw printError
-      } finally {
-        setIsPrinting(false)
-      }
-    },
-    []
-  )
+    try {
+      await printerRef.current.printHTML(html, mergeOptions(optionsRef.current, printOptions))
+    } catch (e) {
+      const printError =
+        e instanceof PrintError
+          ? e
+          : new PrintError('UNKNOWN', e instanceof Error ? e.message : 'Unknown error')
+      setError(printError)
+      throw printError
+    } finally {
+      setIsPrinting(false)
+    }
+  }, [])
 
-  const printURL = useCallback(
-    async (url: string, printOptions?: PrintOptions) => {
-      if (!printerRef.current) {
-        setError(new PrintError('PRINT_NOT_SUPPORTED', 'Printer not initialized'))
-        return
-      }
+  const printURL = useCallback(async (url: string, printOptions?: PrintOptions) => {
+    if (!printerRef.current) {
+      setError(new PrintError('PRINT_NOT_SUPPORTED', 'Printer not initialized'))
+      return
+    }
 
-      setIsPrinting(true)
-      setError(null)
+    setIsPrinting(true)
+    setError(null)
 
-      try {
-        await printerRef.current.printURL(url, mergeOptions(optionsRef.current, printOptions))
-      } catch (e) {
-        const printError =
-          e instanceof PrintError
-            ? e
-            : new PrintError('UNKNOWN', e instanceof Error ? e.message : 'Unknown error')
-        setError(printError)
-        throw printError
-      } finally {
-        setIsPrinting(false)
-      }
-    },
-    []
-  )
+    try {
+      await printerRef.current.printURL(url, mergeOptions(optionsRef.current, printOptions))
+    } catch (e) {
+      const printError =
+        e instanceof PrintError
+          ? e
+          : new PrintError('UNKNOWN', e instanceof Error ? e.message : 'Unknown error')
+      setError(printError)
+      throw printError
+    } finally {
+      setIsPrinting(false)
+    }
+  }, [])
 
   const clearError = useCallback(() => {
     setError(null)

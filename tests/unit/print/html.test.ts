@@ -23,15 +23,21 @@ describe('HTML printing', () => {
     })
 
     it('should throw for null', () => {
-      expect(() => validateHTML(null as unknown as string)).toThrow('HTML content is empty or invalid')
+      expect(() => validateHTML(null as unknown as string)).toThrow(
+        'HTML content is empty or invalid'
+      )
     })
 
     it('should throw for undefined', () => {
-      expect(() => validateHTML(undefined as unknown as string)).toThrow('HTML content is empty or invalid')
+      expect(() => validateHTML(undefined as unknown as string)).toThrow(
+        'HTML content is empty or invalid'
+      )
     })
 
     it('should throw for non-string', () => {
-      expect(() => validateHTML(123 as unknown as string)).toThrow('HTML content is empty or invalid')
+      expect(() => validateHTML(123 as unknown as string)).toThrow(
+        'HTML content is empty or invalid'
+      )
     })
   })
 
@@ -162,14 +168,16 @@ describe('HTML printing', () => {
     })
 
     it('should merge styles from document with options', async () => {
-      const html = '<html><head><style>.doc { color: red; }</style></head><body><p>Test</p></body></html>'
+      const html =
+        '<html><head><style>.doc { color: red; }</style></head><body><p>Test</p></body></html>'
       await printHTML(html, {
         styles: ['.option { color: blue; }'],
       })
     })
 
     it('should handle options.styles as string', async () => {
-      const html = '<html><head><style>.doc { color: red; }</style></head><body><p>Test</p></body></html>'
+      const html =
+        '<html><head><style>.doc { color: red; }</style></head><body><p>Test</p></body></html>'
       await printHTML(html, {
         styles: '.option { color: blue; }',
       })
@@ -192,7 +200,7 @@ describe('HTML printing', () => {
     it('should wrap content in HTML document', () => {
       const content = '<p>Test</p>'
       const doc = wrapInHTMLDocument(content)
-      
+
       expect(doc).toContain('<!DOCTYPE html>')
       expect(doc).toContain('<html>')
       expect(doc).toContain('<head>')

@@ -9,17 +9,24 @@ import { findActiveContent, takePrintedHTML } from '../../helpers'
  * URLs that would run script or load an active document.
  */
 function liveContent(html: string): { found: string[]; reparsed: string } {
-  const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><body>${html}</body></html>`, 'text/html')
+  const doc = new DOMParser().parseFromString(
+    `<!DOCTYPE html><html><body>${html}</body></html>`,
+    'text/html'
+  )
   const found = findActiveContent(doc.documentElement.outerHTML)
   doc.body.querySelectorAll('*').forEach((el) => {
     const name = el.localName.toLowerCase()
-    if (['math', 'template', 'foreignobject', 'animate', 'set', 'noscript', 'style'].includes(name) && el.namespaceURI !== 'http://www.w3.org/1999/xhtml') {
+    if (
+      ['math', 'template', 'foreignobject', 'animate', 'set', 'noscript', 'style'].includes(name) &&
+      el.namespaceURI !== 'http://www.w3.org/1999/xhtml'
+    ) {
       found.push(`<${name}> in ${el.namespaceURI}`)
     }
     for (const attr of Array.from(el.attributes)) {
       // eslint-disable-next-line no-control-regex
       const value = attr.value.replace(/[\s\u0000-\u001f]/g, '').toLowerCase()
-      if (/^(javascript|vbscript|data:text|data:application)/.test(value)) found.push(`${name}[${attr.name}]`)
+      if (/^(javascript|vbscript|data:text|data:application)/.test(value))
+        found.push(`${name}[${attr.name}]`)
       if (['srcdoc', 'formaction'].includes(attr.name)) found.push(`${name}[${attr.name}]`)
     }
   })
@@ -30,36 +37,72 @@ function liveContent(html: string): { found: string[]; reparsed: string } {
 // and public write-ups). Every one of them must stay inert after the result is
 // parsed again, twice, the way the print frame and the PDF export parse it.
 const PAYLOADS: [string, string][] = [
-  ['MathML table/mglyph/style (1.1.0 bypass)', '<math><mtext><table><mglyph><style><img src=x onerror=alert(1)>'],
-  ['MathML comment in style', '<math><mtext><table><mglyph><style><!--</style><img title="--&gt;&lt;/mglyph&gt;&lt;img&Tab;src=1&Tab;onerror=alert(1)&gt;">'],
-  ['nested form + MathML', '<form><math><mtext></form><form><mglyph><style></math><img src onerror=alert(1)>'],
-  ['MathML h1/a/h6 misnesting', '<math><mtext><h1><a><h6></a></h6><mglyph><svg><mtext><style><a title="</style><img src onerror=alert(1)>"></style></h1>'],
+  [
+    'MathML table/mglyph/style (1.1.0 bypass)',
+    '<math><mtext><table><mglyph><style><img src=x onerror=alert(1)>',
+  ],
+  [
+    'MathML comment in style',
+    '<math><mtext><table><mglyph><style><!--</style><img title="--&gt;&lt;/mglyph&gt;&lt;img&Tab;src=1&Tab;onerror=alert(1)&gt;">',
+  ],
+  [
+    'nested form + MathML',
+    '<form><math><mtext></form><form><mglyph><style></math><img src onerror=alert(1)>',
+  ],
+  [
+    'MathML h1/a/h6 misnesting',
+    '<math><mtext><h1><a><h6></a></h6><mglyph><svg><mtext><style><a title="</style><img src onerror=alert(1)>"></style></h1>',
+  ],
   ['svg closing p', '<svg></p><style><a id="</style><img src=1 onerror=alert(1)>">'],
   ['svg p style', '<svg><p><style><img src=x onerror=alert(1)></style></p></svg>'],
   ['svg style', '<svg><style><img src=x onerror=alert(1)></style></svg>'],
-  ['svg foreignObject', '<svg><foreignObject><p><style><img src=x onerror=alert(1)></style></p></foreignObject></svg>'],
-  ['MathML annotation-xml', '<math><annotation-xml encoding="text/html"><style><img src=x onerror=alert(1)></style></annotation-xml></math>'],
-  ['MathML mi/mglyph', '<math><mi><mglyph><svg><mtext><textarea><path id="</textarea><img onerror=alert(1) src=1>"></path></textarea></mtext></svg></mglyph></mi></math>'],
+  [
+    'svg foreignObject',
+    '<svg><foreignObject><p><style><img src=x onerror=alert(1)></style></p></foreignObject></svg>',
+  ],
+  [
+    'MathML annotation-xml',
+    '<math><annotation-xml encoding="text/html"><style><img src=x onerror=alert(1)></style></annotation-xml></math>',
+  ],
+  [
+    'MathML mi/mglyph',
+    '<math><mi><mglyph><svg><mtext><textarea><path id="</textarea><img onerror=alert(1) src=1>"></path></textarea></mtext></svg></mglyph></mi></math>',
+  ],
   ['noscript title', '<noscript><p title="</noscript><img src=x onerror=alert(1)>">'],
   ['noembed', '<noembed><img title="</noembed><img src onerror=alert(1)>"></noembed>'],
   ['xmp', '<xmp><img title="</xmp><img src onerror=alert(1)>"></xmp>'],
   ['iframe text', '<iframe><img title="</iframe><img src onerror=alert(1)>"></iframe>'],
   ['template', '<template><img src=x onerror=alert(1)></template>'],
   ['title in svg', '<svg><title><style><img src=x onerror=alert(1)></style></title></svg>'],
-  ['textarea in svg', '<svg><textarea><img title="</textarea><img src onerror=alert(1)>"></textarea></svg>'],
+  [
+    'textarea in svg',
+    '<svg><textarea><img title="</textarea><img src onerror=alert(1)>"></textarea></svg>',
+  ],
   ['comment breakout', '<!--><img src=x onerror=alert(1)>-->'],
   ['attribute comment end', '<a title="--><img src=x onerror=alert(1)>">x</a>'],
   ['CDATA in svg', '<svg><![CDATA[><img src=x onerror=alert(1)>]]></svg>'],
-  ['svg animate href', '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><text>x</text></a></svg>'],
+  [
+    'svg animate href',
+    '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><text>x</text></a></svg>',
+  ],
   ['svg set', '<svg><set attributeName="onmouseover" to="alert(1)"/></svg>'],
-  ['svg use data URL', '<svg><use href="data:image/svg+xml,<svg id=x xmlns=http://www.w3.org/2000/svg><image href=1 onerror=alert(1) /></svg>#x"></use></svg>'],
+  [
+    'svg use data URL',
+    '<svg><use href="data:image/svg+xml,<svg id=x xmlns=http://www.w3.org/2000/svg><image href=1 onerror=alert(1) /></svg>#x"></use></svg>',
+  ],
   ['svg xlink javascript', '<svg><a xlink:href="javascript:alert(1)"><text>x</text></a></svg>'],
   ['svg onload', '<svg/onload=alert(1)>'],
   ['img onerror', '<img src=x onerror=alert(1)>'],
-  ['custom element handler', '<x-widget onclick="alert(1)"><img src=x onerror=alert(1)></x-widget>'],
+  [
+    'custom element handler',
+    '<x-widget onclick="alert(1)"><img src=x onerror=alert(1)></x-widget>',
+  ],
   ['iframe srcdoc', '<iframe srcdoc="<script>alert(1)</script>"></iframe>'],
   ['object/embed', '<object data="javascript:alert(1)"></object><embed src="javascript:alert(1)">'],
-  ['base/meta', '<base href="https://evil/"><meta http-equiv="refresh" content="0;url=javascript:alert(1)">'],
+  [
+    'base/meta',
+    '<base href="https://evil/"><meta http-equiv="refresh" content="0;url=javascript:alert(1)">',
+  ],
   ['tab in javascript URL', '<a href="java&#x09;script:alert(1)">x</a>'],
   ['data: HTML link', '<a href="data:text/html,<script>alert(1)</script>">x</a>'],
   ['formaction', '<form><button formaction="javascript:alert(1)">b</button></form>'],
@@ -93,9 +136,12 @@ describe('sanitizeHTML: mutation XSS corpus', () => {
   })
 
   it('does not let the 1.1.0 bypass reach the print frame', async () => {
-    await createPrinter().printHTML('<math><mtext><table><mglyph><style><img src=x onerror=alert(1)>', {
-      removeAfterPrint: false,
-    })
+    await createPrinter().printHTML(
+      '<math><mtext><table><mglyph><style><img src=x onerror=alert(1)>',
+      {
+        removeAfterPrint: false,
+      }
+    )
     const html = takePrintedHTML()
     expect(findActiveContent(html)).toEqual([])
     expect(new DOMParser().parseFromString(html, 'text/html').querySelector('img')).toBeNull()
@@ -118,33 +164,43 @@ describe('sanitizeHTML: allow-list', () => {
   })
 
   it('replaces unknown elements by their content and drops comments', () => {
-    expect(sanitizeHTML('<x-card><p>Kept</p></x-card><!-- note --><blink>b</blink>')).toBe('<p>Kept</p>b')
+    expect(sanitizeHTML('<x-card><p>Kept</p></x-card><!-- note --><blink>b</blink>')).toBe(
+      '<p>Kept</p>b'
+    )
     expect(sanitizeHTML('<x-a><x-b>deep</x-b></x-a>')).toBe('deep')
   })
 
   it('drops MathML, unknown attributes and unsafe URLs', () => {
     expect(sanitizeHTML('<p>a<math><mi>x</mi></math>b</p>')).toBe('<p>ab</p>')
-    expect(sanitizeHTML('<p autofocus="" xmlns="x" nonce="n" formaction="/x">p</p>')).toBe('<p>p</p>')
-    expect(sanitizeHTML('<a href="vbscript:x">a</a><a href="foo:bar">b</a><img src="data:text/html,x">')).toBe(
-      '<a>a</a><a>b</a><img>'
+    expect(sanitizeHTML('<p autofocus="" xmlns="x" nonce="n" formaction="/x">p</p>')).toBe(
+      '<p>p</p>'
     )
+    expect(
+      sanitizeHTML('<a href="vbscript:x">a</a><a href="foo:bar">b</a><img src="data:text/html,x">')
+    ).toBe('<a>a</a><a>b</a><img>')
     // data: and blob: URLs are only for images and media
-    expect(sanitizeHTML('<a href="data:image/png;base64,AA">a</a><a href="blob:x">b</a>')).toBe('<a>a</a><a>b</a>')
-    expect(sanitizeHTML('<svg><use href="/sprite.svg#i"></use><a href="data:image/png,x"><text>t</text></a></svg>')).toBe(
-      '<svg><use></use><a><text>t</text></a></svg>'
+    expect(sanitizeHTML('<a href="data:image/png;base64,AA">a</a><a href="blob:x">b</a>')).toBe(
+      '<a>a</a><a>b</a>'
     )
+    expect(
+      sanitizeHTML(
+        '<svg><use href="/sprite.svg#i"></use><a href="data:image/png,x"><text>t</text></a></svg>'
+      )
+    ).toBe('<svg><use></use><a><text>t</text></a></svg>')
   })
 
   it('keeps stylesheet links only', () => {
-    expect(sanitizeHTML('<link rel="stylesheet" href="/a.css"><link rel="preload" href="/b.css"><link href="/c.css">')).toBe(
-      '<link rel="stylesheet" href="/a.css">'
-    )
+    expect(
+      sanitizeHTML(
+        '<link rel="stylesheet" href="/a.css"><link rel="preload" href="/b.css"><link href="/c.css">'
+      )
+    ).toBe('<link rel="stylesheet" href="/a.css">')
   })
 
   it('drops attribute values that could close a comment or raw-text element', () => {
-    expect(sanitizeHTML('<p title="a</style>b">x</p><p title="--!>">y</p><p title="]]>">z</p>')).toBe(
-      '<p>x</p><p>y</p><p>z</p>'
-    )
+    expect(
+      sanitizeHTML('<p title="a</style>b">x</p><p title="--!>">y</p><p title="]]>">z</p>')
+    ).toBe('<p>x</p><p>y</p><p>z</p>')
   })
 
   it('reduces markup that keeps changing when parsed again to its text', () => {

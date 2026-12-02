@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
 import { createRef } from 'react'
-import { Printable, type PrintableRef } from '../../../../../src/adapters/react/components/Printable'
+import {
+  Printable,
+  type PrintableRef,
+} from '../../../../../src/adapters/react/components/Printable'
 import { PrintProvider } from '../../../../../src/adapters/react/provider'
 
 describe('Printable component', () => {
@@ -13,7 +16,7 @@ describe('Printable component', () => {
         </Printable>
       </PrintProvider>
     )
-    
+
     expect(screen.getByText('Content to print')).toBeDefined()
   })
 
@@ -25,7 +28,7 @@ describe('Printable component', () => {
         </Printable>
       </PrintProvider>
     )
-    
+
     expect(container.querySelector('#my-printable')).not.toBeNull()
   })
 
@@ -37,7 +40,7 @@ describe('Printable component', () => {
         </Printable>
       </PrintProvider>
     )
-    
+
     expect(container.querySelector('.custom-class')).not.toBeNull()
   })
 
@@ -49,7 +52,7 @@ describe('Printable component', () => {
         </Printable>
       </PrintProvider>
     )
-    
+
     const div = container.firstChild as HTMLElement
     expect(div.style.backgroundColor).toBe('red')
   })
@@ -62,7 +65,7 @@ describe('Printable component', () => {
         </Printable>
       </PrintProvider>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.tagName).toBe('DIV')
   })
@@ -76,14 +79,14 @@ describe('Printable component', () => {
         </Printable>
       </PrintProvider>
     )
-    
+
     expect(screen.getByText('First')).toBeDefined()
     expect(screen.getByText('Second')).toBeDefined()
   })
 
   it('should expose ref with print method', async () => {
     const ref = createRef<PrintableRef>()
-    
+
     render(
       <PrintProvider>
         <Printable ref={ref}>
@@ -91,12 +94,12 @@ describe('Printable component', () => {
         </Printable>
       </PrintProvider>
     )
-    
+
     // Wait for hook initialization
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     expect(ref.current).not.toBeNull()
     expect(ref.current?.print).toBeInstanceOf(Function)
     expect(ref.current?.getElement).toBeInstanceOf(Function)
@@ -104,7 +107,7 @@ describe('Printable component', () => {
 
   it('should expose getElement method that returns the container', async () => {
     const ref = createRef<PrintableRef>()
-    
+
     render(
       <PrintProvider>
         <Printable ref={ref} id="test-container">
@@ -112,11 +115,11 @@ describe('Printable component', () => {
         </Printable>
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     const element = ref.current?.getElement()
     expect(element).not.toBeNull()
     expect(element?.id).toBe('test-container')
@@ -124,7 +127,7 @@ describe('Printable component', () => {
 
   it('should call print method via ref', async () => {
     const ref = createRef<PrintableRef>()
-    
+
     render(
       <PrintProvider>
         <Printable ref={ref}>
@@ -132,23 +135,23 @@ describe('Printable component', () => {
         </Printable>
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
-    
+
     // Call print via ref
     await act(async () => {
       await ref.current?.print()
     })
-    
+
     // Should complete without error
     expect(ref.current).not.toBeNull()
   })
 
   it('should call print method with options via ref', async () => {
     const ref = createRef<PrintableRef>()
-    
+
     render(
       <PrintProvider>
         <Printable ref={ref}>
@@ -156,22 +159,22 @@ describe('Printable component', () => {
         </Printable>
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
-    
+
     // Call print with options
     await act(async () => {
       await ref.current?.print({ pageSize: 'Letter' })
     })
-    
+
     expect(ref.current).not.toBeNull()
   })
 
   it('should not throw when print called with null container', async () => {
     const ref = createRef<PrintableRef>()
-    
+
     const { unmount } = render(
       <PrintProvider>
         <Printable ref={ref}>
@@ -179,17 +182,17 @@ describe('Printable component', () => {
         </Printable>
       </PrintProvider>
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     // Get the print function reference
     const printFn = ref.current?.print
-    
+
     // Unmount to set container to null
     unmount()
-    
+
     // Should not throw even if container is gone
     await act(async () => {
       await printFn?.()

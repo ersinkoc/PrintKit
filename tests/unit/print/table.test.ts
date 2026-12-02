@@ -15,7 +15,10 @@ describe('Table printing', () => {
     it('should not throw for valid table data', () => {
       const data = {
         headers: ['Name', 'Age'],
-        rows: [['John', '30'], ['Jane', '25']],
+        rows: [
+          ['John', '30'],
+          ['Jane', '25'],
+        ],
       }
       expect(() => validateTableData(data)).not.toThrow()
     })
@@ -25,15 +28,21 @@ describe('Table printing', () => {
     })
 
     it('should throw for empty headers', () => {
-      expect(() => validateTableData({ headers: [], rows: [] })).toThrow('Table headers are required')
+      expect(() => validateTableData({ headers: [], rows: [] })).toThrow(
+        'Table headers are required'
+      )
     })
 
     it('should throw for non-array headers', () => {
-      expect(() => validateTableData({ headers: 'invalid' as any, rows: [] })).toThrow('Table headers are required')
+      expect(() => validateTableData({ headers: 'invalid' as any, rows: [] })).toThrow(
+        'Table headers are required'
+      )
     })
 
     it('should throw for non-array rows', () => {
-      expect(() => validateTableData({ headers: ['Name'], rows: 'invalid' as any })).toThrow('Table rows must be an array')
+      expect(() => validateTableData({ headers: ['Name'], rows: 'invalid' as any })).toThrow(
+        'Table rows must be an array'
+      )
     })
   })
 
@@ -74,7 +83,7 @@ describe('Table printing', () => {
     it('should apply striped rows styling', () => {
       const htmlEven = buildTableRow(['John', '30'], 0, { stripedRows: true })
       const htmlOdd = buildTableRow(['Jane', '25'], 1, { stripedRows: true })
-      
+
       expect(htmlEven).not.toContain('background-color: #f9f9f9')
       expect(htmlOdd).toContain('background-color: #f9f9f9')
     })
@@ -93,7 +102,10 @@ describe('Table printing', () => {
 
   describe('buildTableBody', () => {
     it('should build tbody HTML', () => {
-      const rows = [['John', '30'], ['Jane', '25']]
+      const rows = [
+        ['John', '30'],
+        ['Jane', '25'],
+      ]
       const html = buildTableBody(rows)
       expect(html).toContain('<tbody>')
       expect(html).toContain('</tbody>')

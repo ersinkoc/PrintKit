@@ -15,13 +15,13 @@ describe('PrintPreview', () => {
   afterEach(() => {
     container.remove()
     // Clean up any modals
-    document.querySelectorAll('.printkit-preview-modal').forEach(el => el.remove())
+    document.querySelectorAll('.printkit-preview-modal').forEach((el) => el.remove())
   })
 
   describe('createPrintPreview', () => {
     it('should create a PrintPreview instance', () => {
       const preview = createPrintPreview('#test-content')
-      
+
       expect(preview).toBeDefined()
       expect(preview.open).toBeInstanceOf(Function)
       expect(preview.close).toBeInstanceOf(Function)
@@ -61,7 +61,7 @@ describe('PrintPreview', () => {
           close: true,
         },
       })
-      
+
       expect(preview).toBeDefined()
     })
   })
@@ -69,33 +69,33 @@ describe('PrintPreview', () => {
   describe('open/close', () => {
     it('should open the modal', () => {
       const preview = createPrintPreview('#test-content')
-      
+
       expect(preview.isOpen()).toBe(false)
-      
+
       preview.open()
-      
+
       expect(preview.isOpen()).toBe(true)
       expect(document.querySelector('.printkit-preview-modal')).not.toBeNull()
     })
 
     it('should not open twice', () => {
       const preview = createPrintPreview('#test-content')
-      
+
       preview.open()
       preview.open()
-      
+
       const modals = document.querySelectorAll('.printkit-preview-modal')
       expect(modals.length).toBe(1)
     })
 
     it('should close the modal', () => {
       const preview = createPrintPreview('#test-content')
-      
+
       preview.open()
       expect(preview.isOpen()).toBe(true)
-      
+
       preview.close()
-      
+
       expect(preview.isOpen()).toBe(false)
       expect(document.querySelector('.printkit-preview-modal')).toBeNull()
     })
@@ -103,16 +103,16 @@ describe('PrintPreview', () => {
     it('should call onClose callback', () => {
       const onClose = vi.fn()
       const preview = createPrintPreview('#test-content', { onClose })
-      
+
       preview.open()
       preview.close()
-      
+
       expect(onClose).toHaveBeenCalled()
     })
 
     it('should not error when closing already closed modal', () => {
       const preview = createPrintPreview('#test-content')
-      
+
       expect(() => preview.close()).not.toThrow()
     })
   })
@@ -122,26 +122,26 @@ describe('PrintPreview', () => {
       const preview = createPrintPreview('#test-content', {
         modal: { zoom: 150 },
       })
-      
+
       expect(preview.getZoom()).toBe(150)
     })
 
     it('should set zoom level', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       preview.setZoom(150)
-      
+
       expect(preview.getZoom()).toBe(150)
     })
 
     it('should clamp zoom to min/max', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       preview.setZoom(10) // Below min
       expect(preview.getZoom()).toBe(25)
-      
+
       preview.setZoom(500) // Above max
       expect(preview.getZoom()).toBe(200)
     })
@@ -149,51 +149,51 @@ describe('PrintPreview', () => {
     it('should zoom in', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       const initialZoom = preview.getZoom()
       preview.zoomIn()
-      
+
       expect(preview.getZoom()).toBeGreaterThan(initialZoom)
     })
 
     it('should zoom out', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       preview.setZoom(150)
       const initialZoom = preview.getZoom()
       preview.zoomOut()
-      
+
       expect(preview.getZoom()).toBeLessThan(initialZoom)
     })
 
     it('should reset zoom to 100%', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       preview.setZoom(150)
       preview.resetZoom()
-      
+
       expect(preview.getZoom()).toBe(100)
     })
 
     it('should not zoom beyond max', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       preview.setZoom(200)
       preview.zoomIn()
-      
+
       expect(preview.getZoom()).toBeLessThanOrEqual(200)
     })
 
     it('should not zoom below min', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       preview.setZoom(25)
       preview.zoomOut()
-      
+
       expect(preview.getZoom()).toBeGreaterThanOrEqual(25)
     })
 
@@ -222,55 +222,55 @@ describe('PrintPreview', () => {
     it('should get current page', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       expect(preview.getCurrentPage()).toBe(1)
     })
 
     it('should get total pages', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       expect(preview.getTotalPages()).toBeGreaterThanOrEqual(1)
     })
 
     it('should go to next page', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       // Can only go next if there are multiple pages
       preview.nextPage()
-      
+
       expect(preview.getCurrentPage()).toBeGreaterThanOrEqual(1)
     })
 
     it('should go to previous page', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       preview.prevPage()
-      
+
       expect(preview.getCurrentPage()).toBe(1) // Should stay at 1
     })
 
     it('should go to specific page', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       preview.goToPage(1)
-      
+
       expect(preview.getCurrentPage()).toBe(1)
     })
 
     it('should not go to invalid page number', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       preview.goToPage(0)
       expect(preview.getCurrentPage()).toBe(1)
-      
+
       preview.goToPage(-1)
       expect(preview.getCurrentPage()).toBe(1)
-      
+
       preview.goToPage(9999)
       expect(preview.getCurrentPage()).toBe(1) // Stays at current
     })
@@ -281,22 +281,22 @@ describe('PrintPreview', () => {
       longContent.id = 'long-content'
       longContent.innerHTML = Array(50).fill('<p style="height: 100px;">Paragraph</p>').join('')
       document.body.appendChild(longContent)
-      
+
       const preview = createPrintPreview('#long-content')
       preview.open()
-      
+
       // Navigate and check
       const initialPage = preview.getCurrentPage()
       preview.nextPage()
-      
+
       // If there are multiple pages, current page should increase
       if (preview.getTotalPages() > 1) {
         expect(preview.getCurrentPage()).toBeGreaterThanOrEqual(initialPage)
       }
-      
+
       preview.prevPage()
       expect(preview.getCurrentPage()).toBeGreaterThanOrEqual(1)
-      
+
       longContent.remove()
     })
   })
@@ -306,9 +306,9 @@ describe('PrintPreview', () => {
       const onPrint = vi.fn()
       const preview = createPrintPreview('#test-content', { onPrint })
       preview.open()
-      
+
       await preview.print()
-      
+
       expect(onPrint).toHaveBeenCalled()
     })
   })
@@ -371,14 +371,17 @@ describe('PrintPreview', () => {
           },
         })
         preview.open()
-        const printButton = Array.from(document.querySelectorAll('.printkit-preview-toolbar button')).find(
-          (button) => button.textContent === 'Print'
-        ) as HTMLButtonElement
+        const printButton = Array.from(
+          document.querySelectorAll('.printkit-preview-toolbar button')
+        ).find((button) => button.textContent === 'Print') as HTMLButtonElement
         printButton.click()
         await new Promise((resolve) => setTimeout(resolve, 20))
         expect(unhandled).not.toHaveBeenCalled()
         expect(onError).toHaveBeenCalledTimes(1)
-        expect(onError.mock.calls[0]?.[0]).toMatchObject({ name: 'PrintError', message: expect.stringContaining('veto') })
+        expect(onError.mock.calls[0]?.[0]).toMatchObject({
+          name: 'PrintError',
+          message: expect.stringContaining('veto'),
+        })
         preview.destroy()
       } finally {
         process.off('unhandledRejection', unhandled)
@@ -395,9 +398,9 @@ describe('PrintPreview', () => {
         host.remove()
         // Target no longer resolvable: a detached element still resolves, so break it
         ;(preview as unknown as { target: unknown }).target = '#gone'
-        const button = Array.from(document.querySelectorAll('.printkit-preview-toolbar button')).find(
-          (b) => b.textContent === 'Download'
-        ) as HTMLButtonElement
+        const button = Array.from(
+          document.querySelectorAll('.printkit-preview-toolbar button')
+        ).find((b) => b.textContent === 'Download') as HTMLButtonElement
         button.click()
         await new Promise((resolve) => setTimeout(resolve, 20))
         expect(unhandled).not.toHaveBeenCalled()
@@ -419,25 +422,25 @@ describe('PrintPreview', () => {
     it('should close on Escape key', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       expect(preview.isOpen()).toBe(true)
-      
+
       const event = new KeyboardEvent('keydown', { key: 'Escape' })
       document.dispatchEvent(event)
-      
+
       expect(preview.isOpen()).toBe(false)
     })
 
     it('should navigate with arrow keys', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       const rightEvent = new KeyboardEvent('keydown', { key: 'ArrowRight' })
       document.dispatchEvent(rightEvent)
-      
+
       const leftEvent = new KeyboardEvent('keydown', { key: 'ArrowLeft' })
       document.dispatchEvent(leftEvent)
-      
+
       // Should not throw
       expect(preview.getCurrentPage()).toBeGreaterThanOrEqual(1)
     })
@@ -445,15 +448,15 @@ describe('PrintPreview', () => {
     it('should zoom with Ctrl/Cmd + and -', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       const initialZoom = preview.getZoom()
-      
-      const zoomInEvent = new KeyboardEvent('keydown', { 
-        key: '+', 
-        ctrlKey: true 
+
+      const zoomInEvent = new KeyboardEvent('keydown', {
+        key: '+',
+        ctrlKey: true,
       })
       document.dispatchEvent(zoomInEvent)
-      
+
       // Note: The actual zoom change may be prevented in tests
       expect(preview.getZoom()).toBeGreaterThanOrEqual(initialZoom)
     })
@@ -461,44 +464,44 @@ describe('PrintPreview', () => {
     it('should zoom with Ctrl + =', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       const initialZoom = preview.getZoom()
-      
-      const zoomInEvent = new KeyboardEvent('keydown', { 
-        key: '=', 
-        ctrlKey: true 
+
+      const zoomInEvent = new KeyboardEvent('keydown', {
+        key: '=',
+        ctrlKey: true,
       })
       document.dispatchEvent(zoomInEvent)
-      
+
       expect(preview.getZoom()).toBeGreaterThanOrEqual(initialZoom)
     })
 
     it('should zoom out with Ctrl + -', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       preview.setZoom(150)
       const initialZoom = preview.getZoom()
-      
-      const zoomOutEvent = new KeyboardEvent('keydown', { 
-        key: '-', 
-        ctrlKey: true 
+
+      const zoomOutEvent = new KeyboardEvent('keydown', {
+        key: '-',
+        ctrlKey: true,
       })
       document.dispatchEvent(zoomOutEvent)
-      
+
       expect(preview.getZoom()).toBeLessThanOrEqual(initialZoom)
     })
 
     it('should zoom with Meta (Cmd) key', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
-      const zoomInEvent = new KeyboardEvent('keydown', { 
-        key: '+', 
-        metaKey: true 
+
+      const zoomInEvent = new KeyboardEvent('keydown', {
+        key: '+',
+        metaKey: true,
       })
       document.dispatchEvent(zoomInEvent)
-      
+
       expect(preview.getZoom()).toBeGreaterThanOrEqual(100)
     })
   })
@@ -507,9 +510,9 @@ describe('PrintPreview', () => {
     it('should clean up resources', () => {
       const preview = createPrintPreview('#test-content')
       preview.open()
-      
+
       preview.destroy()
-      
+
       expect(preview.isOpen()).toBe(false)
       expect(document.querySelector('.printkit-preview-modal')).toBeNull()
     })
@@ -521,7 +524,7 @@ describe('PrintPreview', () => {
         modal: { showToolbar: false },
       })
       preview.open()
-      
+
       expect(document.querySelector('.printkit-preview-toolbar')).toBeNull()
     })
 
@@ -530,7 +533,7 @@ describe('PrintPreview', () => {
         modal: { showToolbar: true },
       })
       preview.open()
-      
+
       expect(document.querySelector('.printkit-preview-toolbar')).not.toBeNull()
     })
 
@@ -539,9 +542,9 @@ describe('PrintPreview', () => {
         toolbar: { print: false },
       })
       preview.open()
-      
+
       const buttons = document.querySelectorAll('.printkit-preview-toolbar button')
-      const hasprint = Array.from(buttons).some(b => b.textContent === 'Print')
+      const hasprint = Array.from(buttons).some((b) => b.textContent === 'Print')
       expect(hasprint).toBe(false)
     })
   })
@@ -550,7 +553,7 @@ describe('PrintPreview', () => {
     it('should show error for non-existent element', () => {
       const preview = createPrintPreview('#non-existent')
       preview.open()
-      
+
       // Should show error message in content area
       const errorDiv = document.querySelector('.printkit-preview-content div')
       expect(errorDiv).not.toBeNull()
@@ -563,7 +566,7 @@ describe('PrintPreview', () => {
         modal: { className: 'my-custom-class' },
       })
       preview.open()
-      
+
       const modal = document.querySelector('.printkit-preview-modal')
       expect(modal?.classList.contains('my-custom-class')).toBe(true)
     })
@@ -575,7 +578,7 @@ describe('PrintPreview', () => {
         modal: { width: 800, height: 600 },
       })
       preview.open()
-      
+
       const container = document.querySelector('.printkit-preview-container') as HTMLElement
       expect(container?.style.width).toBe('800px')
       expect(container?.style.height).toBe('600px')
@@ -586,7 +589,7 @@ describe('PrintPreview', () => {
         modal: { width: '80%', height: '90vh' },
       })
       preview.open()
-      
+
       const container = document.querySelector('.printkit-preview-container') as HTMLElement
       expect(container?.style.width).toBe('80%')
       expect(container?.style.height).toBe('90vh')
@@ -599,13 +602,13 @@ describe('PrintPreview', () => {
         toolbar: { print: true, close: true },
       })
       preview.open()
-      
+
       const button = document.querySelector('.printkit-preview-toolbar button') as HTMLElement
       if (button) {
         // Trigger mouseover
         button.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
         expect(button.style.opacity).toBe('0.8')
-        
+
         // Trigger mouseout
         button.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }))
         expect(button.style.opacity).toBe('1')
@@ -663,7 +666,9 @@ describe('PrintPreview', () => {
 
       toolbarButton('+').click()
       expect(preview.getZoom()).toBeGreaterThan(100)
-      expect(document.querySelector('.printkit-zoom-level')?.textContent).toBe(`${preview.getZoom()}%`)
+      expect(document.querySelector('.printkit-zoom-level')?.textContent).toBe(
+        `${preview.getZoom()}%`
+      )
       toolbarButton('-').click()
       expect(preview.getZoom()).toBe(100)
       toolbarButton('-').click()
@@ -680,7 +685,13 @@ describe('PrintPreview', () => {
   describe('toolbar without optional controls', () => {
     it('renders only the print button when the other controls are off', () => {
       const preview = createPrintPreview('#test-content', {
-        toolbar: { navigation: false, zoom: false, download: false, close: false, print: undefined },
+        toolbar: {
+          navigation: false,
+          zoom: false,
+          download: false,
+          close: false,
+          print: undefined,
+        },
       })
       preview.open()
 
@@ -719,7 +730,12 @@ describe('PrintPreview', () => {
 
   describe('accessibility', () => {
     const tab = (shiftKey = false) => {
-      const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true })
+      const event = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        shiftKey,
+        bubbles: true,
+        cancelable: true,
+      })
       ;(document.activeElement ?? document.body).dispatchEvent(event)
       return event
     }
@@ -739,9 +755,9 @@ describe('PrintPreview', () => {
       const untitled = createPrintPreview('#test-content', { title: '' })
       untitled.open()
       const untitledDialog = document.querySelectorAll<HTMLElement>('[role="dialog"]')[1]!
-      expect(document.getElementById(untitledDialog.getAttribute('aria-labelledby')!)?.textContent).toBe(
-        'Print preview'
-      )
+      expect(
+        document.getElementById(untitledDialog.getAttribute('aria-labelledby')!)?.textContent
+      ).toBe('Print preview')
       untitled.close()
 
       const buttons = Array.from(dialog.querySelectorAll('button'))

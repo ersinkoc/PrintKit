@@ -59,20 +59,14 @@ class PrinterImpl implements Printer {
   /**
    * Prints an image
    */
-  async printImage(
-    src: string | HTMLImageElement,
-    options?: PrintOptions
-  ): Promise<void> {
+  async printImage(src: string | HTMLImageElement, options?: PrintOptions): Promise<void> {
     await this.run(options, (mergedOptions) => printImage(src, mergedOptions))
   }
 
   /**
    * Prints multiple images
    */
-  async printImages(
-    sources: (string | HTMLImageElement)[],
-    options?: PrintOptions
-  ): Promise<void> {
+  async printImages(sources: (string | HTMLImageElement)[], options?: PrintOptions): Promise<void> {
     await this.run(options, (mergedOptions) => printImages(sources, mergedOptions))
   }
 

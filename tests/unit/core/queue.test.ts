@@ -252,7 +252,7 @@ describe('PrintQueue', () => {
   describe('job error handling', () => {
     it('should handle job errors', async () => {
       const queue = createPrintQueue()
-      
+
       const jobErrorHandler = vi.fn()
       queue.on('jobError', jobErrorHandler)
 
@@ -276,7 +276,7 @@ describe('PrintQueue', () => {
       document.body.appendChild(div)
 
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-      
+
       // Add a handler that throws
       queue.on('jobStart', () => {
         throw new Error('Handler error')
@@ -299,7 +299,7 @@ describe('PrintQueue', () => {
 
       // Add jobs with same priority
       const job1Id = queue.add({ content: div, priority: 'normal' })
-      await new Promise(r => setTimeout(r, 5)) // Small delay
+      await new Promise((r) => setTimeout(r, 5)) // Small delay
       const job2Id = queue.add({ content: div, priority: 'normal' })
 
       const pending = queue.getPendingJobs()
@@ -321,7 +321,7 @@ describe('PrintQueue', () => {
       document.body.appendChild(div)
 
       queue.add({ content: div, options: { orientation: 'landscape' } })
-      
+
       await queue.printNext()
       // Should not throw
     })

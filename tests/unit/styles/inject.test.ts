@@ -45,7 +45,7 @@ describe('inject utilities', () => {
     it('should remove injected style', () => {
       const id = injectPrintStyles('body { }')
       expect(document.getElementById(id)).not.toBeNull()
-      
+
       removePrintStyles(id)
       expect(document.getElementById(id)).toBeNull()
     })
@@ -55,10 +55,10 @@ describe('inject utilities', () => {
     it('should remove all printkit styles', () => {
       injectPrintStyles('body { }')
       injectPrintStyles('html { }')
-      
+
       const before = document.querySelectorAll('[data-printkit]').length
       expect(before).toBe(2)
-      
+
       removeAllPrintStyles()
       const after = document.querySelectorAll('[data-printkit]').length
       expect(after).toBe(0)

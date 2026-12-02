@@ -65,7 +65,7 @@ export function usePDF(options?: PDFOptions): UsePDFResult {
   }, [])
 
   const run = useCallback(
-    async <T,>(
+    async <T>(
       exportFn: (exporter: PDFExporter, options: PDFOptions) => Promise<T>,
       callOptions?: PDFOptions
     ): Promise<T> => {

@@ -10,12 +10,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
       include: ['src/**/*.ts', 'src/**/*.tsx'],
-      exclude: [
-        'scripts/**',
-        'src/**/*.d.ts',
-        'src/**/index.ts',
-        'src/adapters/react/index.ts',
-      ],
+      exclude: ['scripts/**', 'src/**/*.d.ts', 'src/**/index.ts', 'src/adapters/react/index.ts'],
       thresholds: {
         statements: 98.5,
         branches: 93,

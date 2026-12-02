@@ -338,7 +338,10 @@ export async function renderSnapshotPage(
 
   const image = await snapshotSliceImage(snapshot, offsetY, sliceHeight, scale)
 
-  const canvas = createCanvas(Math.round(layout.pageWidth * scale), Math.round(layout.pageHeight * scale))
+  const canvas = createCanvas(
+    Math.round(layout.pageWidth * scale),
+    Math.round(layout.pageHeight * scale)
+  )
   const ctx = getContext2D(canvas)
   ctx.fillStyle = layout.backgroundColor ?? '#ffffff'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -393,7 +396,9 @@ export async function renderDocumentPages(
     page: number,
     pages: number
   ): Promise<ElementSnapshot> | null =>
-    template ? snapshotHTML(renderHeaderFooter(template, createPageInfo(page, pages, title, date)), layout) : null
+    template
+      ? snapshotHTML(renderHeaderFooter(template, createPageInfo(page, pages, title, date)), layout)
+      : null
 
   // The header and footer take the height they need on page 1 of 1
   const headerHeight = (await renderTemplate(options.header, 1, 1))?.height ?? 0
@@ -412,7 +417,9 @@ export async function renderDocumentPages(
   for (const element of elements) {
     snapshots.push(await snapshotElement(element, bodyLayout))
   }
-  const pageCounts = snapshots.map((snapshot) => Math.max(1, Math.ceil(snapshot.height / pageHeight)))
+  const pageCounts = snapshots.map((snapshot) =>
+    Math.max(1, Math.ceil(snapshot.height / pageHeight))
+  )
   const pageCount = pageCounts.reduce((sum, count) => sum + count, 0)
 
   const pages: HTMLCanvasElement[] = []
@@ -422,7 +429,12 @@ export async function renderDocumentPages(
       const decorations: PageDecoration[] = []
       const header = await renderTemplate(options.header, pageNumber, pageCount)
       if (header) {
-        decorations.push({ snapshot: header, top: layout.margins.top, height: headerHeight, left: layout.margins.left })
+        decorations.push({
+          snapshot: header,
+          top: layout.margins.top,
+          height: headerHeight,
+          left: layout.margins.left,
+        })
       }
       const footer = await renderTemplate(options.footer, pageNumber, pageCount)
       if (footer) {

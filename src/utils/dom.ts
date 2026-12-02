@@ -7,9 +7,7 @@ export { sanitizeHTML } from './sanitize'
 /**
  * Resolves a single element from a target (selector string or HTMLElement)
  */
-export function resolveElement(
-  target: string | HTMLElement
-): HTMLElement | null {
+export function resolveElement(target: string | HTMLElement): HTMLElement | null {
   if (typeof target === 'string') {
     return document.querySelector<HTMLElement>(target)
   }
@@ -219,8 +217,7 @@ export function getElementsHTML(elements: HTMLElement[]): string {
  */
 export function createContainer(): HTMLDivElement {
   const container = document.createElement('div')
-  container.style.cssText =
-    'position:absolute;left:-9999px;top:-9999px;visibility:hidden;'
+  container.style.cssText = 'position:absolute;left:-9999px;top:-9999px;visibility:hidden;'
   return container
 }
 

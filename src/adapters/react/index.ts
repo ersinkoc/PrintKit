@@ -10,11 +10,7 @@ export { usePrintPreview, type UsePrintPreviewResult } from './hooks/usePrintPre
 export { usePDF, type UsePDFResult } from './hooks/usePDF'
 
 // ============ COMPONENTS ============
-export {
-  Printable,
-  type PrintableProps,
-  type PrintableRef,
-} from './components/Printable'
+export { Printable, type PrintableProps, type PrintableRef } from './components/Printable'
 
 export {
   PrintButton,
@@ -22,25 +18,13 @@ export {
   type PrintButtonRenderProps,
 } from './components/PrintButton'
 
-export {
-  PrintPreview,
-  type PrintPreviewProps,
-} from './components/PrintPreview'
+export { PrintPreview, type PrintPreviewProps } from './components/PrintPreview'
 
-export {
-  PageBreak,
-  type PageBreakProps,
-} from './components/PageBreak'
+export { PageBreak, type PageBreakProps } from './components/PageBreak'
 
-export {
-  PrintOnly,
-  type PrintOnlyProps,
-} from './components/PrintOnly'
+export { PrintOnly, type PrintOnlyProps } from './components/PrintOnly'
 
-export {
-  NoPrint,
-  type NoPrintProps,
-} from './components/NoPrint'
+export { NoPrint, type NoPrintProps } from './components/NoPrint'
 
 // ============ RE-EXPORTS FROM MAIN ============
 // Re-export commonly used types and utilities
@@ -54,17 +38,10 @@ export type {
   TableData,
 } from '../../types'
 
-export {
-  PRINT_HIDE_CLASS,
-  PRINT_ONLY_CLASS,
-} from '../../styles/default'
+export { PRINT_HIDE_CLASS, PRINT_ONLY_CLASS } from '../../styles/default'
 
 // The same class as `PrintError` from '@oxog/printkit' (shared chunk), so
 // `instanceof` works on errors from the hooks whichever entry it is imported from
 export { PrintError, isPrintError } from '../../errors'
 
-export {
-  BREAK_BEFORE_CLASS,
-  BREAK_AFTER_CLASS,
-  AVOID_BREAK_CLASS,
-} from '../../layout/page-break'
+export { BREAK_BEFORE_CLASS, BREAK_AFTER_CLASS, AVOID_BREAK_CLASS } from '../../layout/page-break'

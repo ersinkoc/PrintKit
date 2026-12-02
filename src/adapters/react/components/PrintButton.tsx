@@ -16,8 +16,10 @@ export interface PrintButtonRenderProps {
 /**
  * PrintButton component props
  */
-export interface PrintButtonProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+export interface PrintButtonProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'children'
+> {
   /**
    * Target element or selector to print
    */

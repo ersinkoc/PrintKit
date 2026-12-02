@@ -40,7 +40,9 @@ describe('print document injection', () => {
     const html = takePrintedHTML()
     expect(findActiveContent(html)).toEqual([])
     const doc = new DOMParser().parseFromString(html, 'text/html')
-    expect(doc.querySelector('.print-header')?.textContent).toContain('Doc: <img src=x onerror="parent.__xss = 1">')
+    expect(doc.querySelector('.print-header')?.textContent).toContain(
+      'Doc: <img src=x onerror="parent.__xss = 1">'
+    )
     // The template's own markup still renders
     expect(doc.querySelector('.print-header b')?.textContent).toBe('Doc:')
   })
@@ -52,7 +54,9 @@ describe('print document injection', () => {
     })
     const html = takePrintedHTML()
     expect(findActiveContent(html)).toEqual([])
-    const img = new DOMParser().parseFromString(html, 'text/html').querySelector('.print-image-container img')
+    const img = new DOMParser()
+      .parseFromString(html, 'text/html')
+      .querySelector('.print-image-container img')
     expect(img?.getAttribute('alt')).toBe('"><script>parent.__xss = 1</script><b x="')
   })
 
@@ -93,11 +97,19 @@ describe('print document injection', () => {
     ['meta refresh', '<meta http-equiv="refresh" content="0;url=javascript:alert(1)">'],
     ['base href', '<base href="javascript:alert(1)//">'],
     ['form action', '<form action="javascript:alert(1)"><button>go</button></form>'],
-    ['svg animate', '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><text>x</text></a></svg>'],
-    ['noscript mutation', '<noscript><p title="</noscript><img src=x onerror=alert(1)>"></noscript>'],
+    [
+      'svg animate',
+      '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><text>x</text></a></svg>',
+    ],
+    [
+      'noscript mutation',
+      '<noscript><p title="</noscript><img src=x onerror=alert(1)>"></noscript>',
+    ],
     ['data: html link', '<a href="data:text/html,<script>alert(1)</script>">x</a>'],
   ])('printHTML removes %s', async (_name, payload) => {
-    await createPrinter().printHTML(`<p>before</p>${payload}<p>after</p>`, { removeAfterPrint: false })
+    await createPrinter().printHTML(`<p>before</p>${payload}<p>after</p>`, {
+      removeAfterPrint: false,
+    })
     const html = takePrintedHTML()
     expect(findActiveContent(html)).toEqual([])
     expect(html).not.toMatch(/javascript:alert/i)
@@ -109,7 +121,8 @@ describe('print document injection', () => {
   })
 
   it('sanitizeHTML keeps text and harmless attributes unchanged', () => {
-    const input = '<p data-monday="x" title="reason=1">The condition="ok" field; see javascript: the good parts</p>'
+    const input =
+      '<p data-monday="x" title="reason=1">The condition="ok" field; see javascript: the good parts</p>'
     expect(sanitizeHTML(input)).toBe(input)
   })
 

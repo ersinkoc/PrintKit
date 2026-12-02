@@ -21,7 +21,7 @@ describe('Canvas utilities', () => {
   describe('createCanvas', () => {
     it('should create canvas with specified dimensions', () => {
       const canvas = createCanvas(800, 600)
-      
+
       expect(canvas).toBeInstanceOf(HTMLCanvasElement)
       expect(canvas.width).toBe(800)
       expect(canvas.height).toBe(600)
@@ -29,7 +29,7 @@ describe('Canvas utilities', () => {
 
     it('should create canvas with zero dimensions', () => {
       const canvas = createCanvas(0, 0)
-      
+
       expect(canvas.width).toBe(0)
       expect(canvas.height).toBe(0)
     })
@@ -39,14 +39,14 @@ describe('Canvas utilities', () => {
     it('should return 2D rendering context', () => {
       const canvas = createCanvas(100, 100)
       const ctx = getContext2D(canvas)
-      
+
       expect(ctx).toBeDefined()
     })
 
     it('should throw if context is not available', () => {
       const canvas = createCanvas(100, 100)
       vi.spyOn(canvas, 'getContext').mockReturnValueOnce(null)
-      
+
       expect(() => getContext2D(canvas)).toThrow('Cannot get canvas 2D context')
     })
   })
@@ -55,14 +55,14 @@ describe('Canvas utilities', () => {
     it('should convert canvas to JPEG data URL', () => {
       const canvas = createCanvas(100, 100)
       const dataUrl = canvasToJPEG(canvas)
-      
+
       expect(dataUrl).toContain('data:image')
     })
 
     it('should accept quality parameter', () => {
       const canvas = createCanvas(100, 100)
       const dataUrl = canvasToJPEG(canvas, 0.5)
-      
+
       expect(dataUrl).toContain('data:image')
     })
   })
@@ -71,7 +71,7 @@ describe('Canvas utilities', () => {
     it('should convert canvas to PNG data URL', () => {
       const canvas = createCanvas(100, 100)
       const dataUrl = canvasToPNG(canvas)
-      
+
       expect(dataUrl).toContain('data:image')
     })
   })
@@ -80,14 +80,14 @@ describe('Canvas utilities', () => {
     it('should convert canvas to Blob', async () => {
       const canvas = createCanvas(100, 100)
       const blob = await canvasToBlob(canvas)
-      
+
       expect(blob).toBeInstanceOf(Blob)
     })
 
     it('should accept type and quality', async () => {
       const canvas = createCanvas(100, 100)
       const blob = await canvasToBlob(canvas, 'image/png', 0.8)
-      
+
       expect(blob).toBeInstanceOf(Blob)
     })
 
@@ -96,7 +96,7 @@ describe('Canvas utilities', () => {
       vi.spyOn(canvas, 'toBlob').mockImplementation((callback) => {
         callback(null)
       })
-      
+
       await expect(canvasToBlob(canvas)).rejects.toThrow('Failed to convert canvas to blob')
     })
   })
@@ -115,9 +115,9 @@ describe('Canvas utilities', () => {
         }, 0)
         return img as unknown as HTMLImageElement
       })
-      
+
       const img = await loadImage('/test.jpg')
-      
+
       expect(img).toBeDefined()
     })
 
@@ -134,7 +134,7 @@ describe('Canvas utilities', () => {
         }, 0)
         return img as unknown as HTMLImageElement
       })
-      
+
       await expect(loadImage('/invalid.jpg')).rejects.toThrow('Failed to load image')
     })
 
@@ -157,9 +157,9 @@ describe('Canvas utilities', () => {
         }, 0)
         return img as unknown as HTMLImageElement
       })
-      
+
       await loadImage('/test.jpg')
-      
+
       expect(setCrossOrigin).toBe('anonymous')
     })
   })
@@ -185,28 +185,36 @@ describe('Canvas utilities', () => {
     })
 
     it('should draw image with custom size', () => {
-      expect(() => drawImageToCanvas(canvas, mockImg, { 
-        width: 100, 
-        height: 100 
-      })).not.toThrow()
+      expect(() =>
+        drawImageToCanvas(canvas, mockImg, {
+          width: 100,
+          height: 100,
+        })
+      ).not.toThrow()
     })
 
     it('should draw image with contain fit', () => {
-      expect(() => drawImageToCanvas(canvas, mockImg, { 
-        objectFit: 'contain' 
-      })).not.toThrow()
+      expect(() =>
+        drawImageToCanvas(canvas, mockImg, {
+          objectFit: 'contain',
+        })
+      ).not.toThrow()
     })
 
     it('should draw image with cover fit', () => {
-      expect(() => drawImageToCanvas(canvas, mockImg, { 
-        objectFit: 'cover' 
-      })).not.toThrow()
+      expect(() =>
+        drawImageToCanvas(canvas, mockImg, {
+          objectFit: 'cover',
+        })
+      ).not.toThrow()
     })
 
     it('should draw image with fill fit', () => {
-      expect(() => drawImageToCanvas(canvas, mockImg, { 
-        objectFit: 'fill' 
-      })).not.toThrow()
+      expect(() =>
+        drawImageToCanvas(canvas, mockImg, {
+          objectFit: 'fill',
+        })
+      ).not.toThrow()
     })
   })
 })

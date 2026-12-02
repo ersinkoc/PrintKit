@@ -41,11 +41,11 @@ describe('Printer Integration', () => {
       const div1 = document.createElement('div')
       div1.id = 'header'
       div1.textContent = 'Header'
-      
+
       const div2 = document.createElement('div')
       div2.id = 'content'
       div2.textContent = 'Content'
-      
+
       document.body.appendChild(div1)
       document.body.appendChild(div2)
 

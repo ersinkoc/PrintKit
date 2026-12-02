@@ -97,7 +97,7 @@ describe('element printing utilities', () => {
     it('should build complete HTML document', () => {
       const doc = buildPrintDocument('<div>Hello</div>')
       const html = buildPrintHTML(doc)
-      
+
       expect(html).toContain('<!DOCTYPE html>')
       expect(html).toContain('<html>')
       expect(html).toContain('Hello')
@@ -108,7 +108,7 @@ describe('element printing utilities', () => {
       const html = buildPrintHTML(doc, {
         styleSheets: ['/style.css', '/other.css'],
       })
-      
+
       expect(html).toContain('/style.css')
       expect(html).toContain('/other.css')
     })
@@ -118,7 +118,7 @@ describe('element printing utilities', () => {
       const html = buildPrintHTML(doc, {
         copyStyles: false,
       })
-      
+
       expect(html).toContain('<!DOCTYPE html>')
     })
 
@@ -128,7 +128,7 @@ describe('element printing utilities', () => {
         footer: 'Footer Content',
       })
       const html = buildPrintHTML(doc)
-      
+
       expect(html).toContain('Header Content')
       expect(html).toContain('Footer Content')
     })
@@ -143,24 +143,24 @@ describe('element printing utilities', () => {
     it('should call onBeforePrint callback', async () => {
       const onBeforePrint = vi.fn()
       const html = '<html><body><p>Test</p></body></html>'
-      
+
       await printContent(html, { onBeforePrint })
-      
+
       expect(onBeforePrint).toHaveBeenCalled()
     })
 
     it('should call onAfterPrint callback', async () => {
       const onAfterPrint = vi.fn()
       const html = '<html><body><p>Test</p></body></html>'
-      
+
       await printContent(html, { onAfterPrint })
-      
+
       expect(onAfterPrint).toHaveBeenCalled()
     })
 
     it('should call onError callback on failure', async () => {
       const onError = vi.fn()
-      
+
       // Mock createPrintableIframe to throw
       const originalCreateElement = document.createElement.bind(document)
       let iframeCreated = false
@@ -171,15 +171,15 @@ describe('element printing utilities', () => {
         }
         return originalCreateElement(tag)
       })
-      
+
       const html = '<html><body><p>Test</p></body></html>'
-      
+
       try {
         await printContent(html, { onError })
       } catch {
         // Expected
       }
-      
+
       expect(onError).toHaveBeenCalled()
       vi.restoreAllMocks()
     })

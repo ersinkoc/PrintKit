@@ -83,7 +83,10 @@ describe('PDFExporter', () => {
       document.body.appendChild(second)
       await createPDFExporter().toBlob('#test-content')
       await createPDFExporter().toBlob([container, second])
-      expect(renderDocumentPages.mock.calls.map((c) => c[0])).toEqual([[container], [container, second]])
+      expect(renderDocumentPages.mock.calls.map((c) => c[0])).toEqual([
+        [container],
+        [container, second],
+      ])
       second.remove()
     })
 
@@ -101,7 +104,10 @@ describe('PDFExporter', () => {
         { header: 'Page {page} of {pages}', footer, title: 'Report' },
         expect.any(Function)
       )
-      await createPDFExporter().toBlob(container, { styles: 'p{}', metadata: { title: 'Meta title' } })
+      await createPDFExporter().toBlob(container, {
+        styles: 'p{}',
+        metadata: { title: 'Meta title' },
+      })
       expect(renderDocumentPages).toHaveBeenLastCalledWith(
         [container],
         expect.objectContaining({ styles: 'p{}' }),
@@ -154,11 +160,13 @@ describe('PDFExporter', () => {
     })
 
     it('reports progress from 0 to 100', async () => {
-      renderDocumentPages.mockImplementation(async (_el, _layout, _options, onPage: (i: number, n: number) => void) => {
-        onPage(0, 2)
-        onPage(1, 2)
-        return [fakePage(), fakePage()]
-      })
+      renderDocumentPages.mockImplementation(
+        async (_el, _layout, _options, onPage: (i: number, n: number) => void) => {
+          onPage(0, 2)
+          onPage(1, 2)
+          return [fakePage(), fakePage()]
+        }
+      )
       const progress: number[] = []
       await createPDFExporter().toBlob(container, { onProgress: (p) => progress.push(p) })
       expect(progress[0]).toBe(0)
@@ -179,7 +187,9 @@ describe('PDFExporter', () => {
     })
 
     it('fails when the browser cannot encode JPEG', async () => {
-      renderDocumentPages.mockImplementation(async () => [fakePage(10, 10, 'data:image/png;base64,')])
+      renderDocumentPages.mockImplementation(async () => [
+        fakePage(10, 10, 'data:image/png;base64,'),
+      ])
       await expect(createPDFExporter().toBlob(container)).rejects.toMatchObject({
         code: 'PDF_EXPORT_FAILED',
       })

@@ -34,10 +34,7 @@ export function NoPrint({
   as: Component = 'div',
 }: NoPrintProps): React.JSX.Element {
   return (
-    <Component
-      className={`${PRINT_HIDE_CLASS} ${className ?? ''}`.trim()}
-      style={style}
-    >
+    <Component className={`${PRINT_HIDE_CLASS} ${className ?? ''}`.trim()} style={style}>
       {children}
     </Component>
   )

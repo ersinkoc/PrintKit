@@ -5,20 +5,20 @@ import { PrintPreview } from '../../../../../src/adapters/react/components/Print
 describe('PrintPreview component', () => {
   afterEach(() => {
     // Clean up any modals
-    document.querySelectorAll('.printkit-preview-modal').forEach(el => el.remove())
+    document.querySelectorAll('.printkit-preview-modal').forEach((el) => el.remove())
   })
 
   it('should not render anything without trigger prop', () => {
     const container = document.createElement('div')
     container.innerHTML = '<p>Content</p>'
     document.body.appendChild(container)
-    
+
     const ref = { current: container }
-    
+
     const { container: renderContainer } = render(
       <PrintPreview targetRef={ref} isOpen={false} onClose={() => {}} />
     )
-    
+
     // Component returns null when no trigger
     expect(renderContainer.innerHTML).toBe('')
     container.remove()
@@ -28,18 +28,18 @@ describe('PrintPreview component', () => {
     const container = document.createElement('div')
     container.innerHTML = '<p>Content</p>'
     document.body.appendChild(container)
-    
+
     const ref = { current: container }
-    
+
     const { getByText } = render(
-      <PrintPreview 
-        targetRef={ref} 
-        isOpen={false} 
-        onClose={() => {}} 
+      <PrintPreview
+        targetRef={ref}
+        isOpen={false}
+        onClose={() => {}}
         trigger={<button>Preview</button>}
       />
     )
-    
+
     expect(getByText('Preview')).toBeDefined()
     container.remove()
   })
@@ -48,32 +48,29 @@ describe('PrintPreview component', () => {
     const container = document.createElement('div')
     container.innerHTML = '<p>Content</p>'
     document.body.appendChild(container)
-    
+
     const ref = { current: container }
-    
+
     const { getByText } = render(
-      <PrintPreview 
-        targetRef={ref} 
-        trigger={<button>Preview</button>}
-      />
+      <PrintPreview targetRef={ref} trigger={<button>Preview</button>} />
     )
-    
+
     await act(async () => {
       fireEvent.click(getByText('Preview'))
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
-    
+
     expect(document.querySelector('.printkit-preview-modal')).not.toBeNull()
     container.remove()
   })
 
   it('should handle null ref gracefully', () => {
     const ref = { current: null }
-    
+
     const { container: renderContainer } = render(
       <PrintPreview targetRef={ref} isOpen={true} onClose={() => {}} />
     )
-    
+
     // Should not throw, even with null ref - returns null
     expect(renderContainer.innerHTML).toBe('')
   })
@@ -82,19 +79,14 @@ describe('PrintPreview component', () => {
     const container = document.createElement('div')
     container.innerHTML = '<p>Content</p>'
     document.body.appendChild(container)
-    
+
     const ref = { current: container }
-    
+
     // Just ensure it accepts the prop without error
     const { container: renderContainer } = render(
-      <PrintPreview
-        targetRef={ref}
-        isOpen={false}
-        onClose={() => {}}
-        pageSize="Letter"
-      />
+      <PrintPreview targetRef={ref} isOpen={false} onClose={() => {}} pageSize="Letter" />
     )
-    
+
     expect(renderContainer).toBeDefined()
     container.remove()
   })
@@ -105,9 +97,9 @@ describe('PrintPreview component', () => {
     const container = document.createElement('div')
     container.innerHTML = '<p>Content</p>'
     document.body.appendChild(container)
-    
+
     const ref = { current: container }
-    
+
     const { container: renderContainer } = render(
       <PrintPreview
         targetRef={ref}
@@ -117,7 +109,7 @@ describe('PrintPreview component', () => {
         onDownload={onDownload}
       />
     )
-    
+
     expect(renderContainer).toBeDefined()
     container.remove()
   })
@@ -126,36 +118,36 @@ describe('PrintPreview component', () => {
     const container = document.createElement('div')
     container.innerHTML = '<p>Content</p>'
     document.body.appendChild(container)
-    
+
     const ref = { current: container }
     const onClose = vi.fn()
-    
+
     const { rerender } = render(
-      <PrintPreview 
-        targetRef={ref} 
-        isOpen={false} 
+      <PrintPreview
+        targetRef={ref}
+        isOpen={false}
         onClose={onClose}
         trigger={<button>Preview</button>}
       />
     )
-    
+
     // Open via controlled prop
     rerender(
-      <PrintPreview 
-        targetRef={ref} 
-        isOpen={true} 
+      <PrintPreview
+        targetRef={ref}
+        isOpen={true}
         onClose={onClose}
         trigger={<button>Preview</button>}
       />
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
-    
+
     // Modal should be open
     expect(document.querySelector('.printkit-preview-modal')).not.toBeNull()
-    
+
     container.remove()
   })
 
@@ -163,37 +155,37 @@ describe('PrintPreview component', () => {
     const container = document.createElement('div')
     container.innerHTML = '<p>Content</p>'
     document.body.appendChild(container)
-    
+
     const ref = { current: container }
     const onClose = vi.fn()
-    
+
     const { rerender } = render(
-      <PrintPreview 
-        targetRef={ref} 
-        isOpen={true} 
+      <PrintPreview
+        targetRef={ref}
+        isOpen={true}
         onClose={onClose}
         trigger={<button>Preview</button>}
       />
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
-    
+
     // Close via controlled prop
     rerender(
-      <PrintPreview 
-        targetRef={ref} 
-        isOpen={false} 
+      <PrintPreview
+        targetRef={ref}
+        isOpen={false}
         onClose={onClose}
         trigger={<button>Preview</button>}
       />
     )
-    
+
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
-    
+
     container.remove()
   })
 
@@ -202,39 +194,33 @@ describe('PrintPreview component', () => {
     container.id = 'string-target'
     container.innerHTML = '<p>Content</p>'
     document.body.appendChild(container)
-    
+
     const { getByText } = render(
-      <PrintPreview 
-        target="#string-target"
-        trigger={<button>Preview</button>}
-      />
+      <PrintPreview target="#string-target" trigger={<button>Preview</button>} />
     )
-    
+
     await act(async () => {
       fireEvent.click(getByText('Preview'))
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
     })
-    
+
     // Should resolve the string target
     expect(document.querySelector('.printkit-preview-modal')).not.toBeNull()
-    
+
     container.remove()
   })
 
   it('should handle string target that does not exist', async () => {
     const { getByText } = render(
-      <PrintPreview 
-        target="#non-existent-target"
-        trigger={<button>Preview</button>}
-      />
+      <PrintPreview target="#non-existent-target" trigger={<button>Preview</button>} />
     )
-    
+
     // Should not throw
     await act(async () => {
       fireEvent.click(getByText('Preview'))
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
-    
+
     expect(getByText('Preview')).toBeDefined()
   })
 
@@ -243,7 +229,9 @@ describe('PrintPreview component', () => {
     element.innerHTML = '<p>Element target</p>'
     document.body.appendChild(element)
 
-    const { getByText } = render(<PrintPreview target={element} trigger={<button>Preview</button>} />)
+    const { getByText } = render(
+      <PrintPreview target={element} trigger={<button>Preview</button>} />
+    )
     await act(async () => {
       fireEvent.click(getByText('Preview'))
       await new Promise((resolve) => setTimeout(resolve, 50))

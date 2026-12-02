@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  PrintError,
-  createPrintError,
-  isPrintError,
-  wrapError,
-} from '../../src/errors'
+import { PrintError, createPrintError, isPrintError, wrapError } from '../../src/errors'
 
 describe('errors', () => {
   describe('PrintError', () => {

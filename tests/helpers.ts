@@ -30,7 +30,8 @@ export function findActiveContent(html: string): string[] {
   doc.querySelectorAll('*').forEach((el) => {
     for (const attr of Array.from(el.attributes)) {
       if (attr.name.toLowerCase().startsWith('on')) found.push(`${el.localName}[${attr.name}]`)
-      if (/^\s*javascript:/i.test(attr.value)) found.push(`${el.localName}[${attr.name}=javascript:]`)
+      if (/^\s*javascript:/i.test(attr.value))
+        found.push(`${el.localName}[${attr.name}=javascript:]`)
     }
   })
   return found

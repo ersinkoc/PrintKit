@@ -23,18 +23,12 @@ export function validateTableData(data: TableData): void {
 /**
  * Builds table header HTML
  */
-export function buildTableHeader(
-  headers: string[],
-  options: PrintTableOptions = {}
-): string {
+export function buildTableHeader(headers: string[], options: PrintTableOptions = {}): string {
   const headerStyles = options.headerStyles ?? ''
   const cellStyles = options.cellStyles ?? ''
 
   const cells = headers
-    .map(
-      (header) =>
-        `<th style="${escapeHTML(cellStyles)}">${escapeHTML(header)}</th>`
-    )
+    .map((header) => `<th style="${escapeHTML(cellStyles)}">${escapeHTML(header)}</th>`)
     .join('')
 
   return `
@@ -71,9 +65,7 @@ export function buildTableBody(
   rows: (string | number)[][],
   options: PrintTableOptions = {}
 ): string {
-  const rowsHTML = rows
-    .map((row, index) => buildTableRow(row, index, options))
-    .join('')
+  const rowsHTML = rows.map((row, index) => buildTableRow(row, index, options)).join('')
 
   return `<tbody>${rowsHTML}</tbody>`
 }
@@ -81,10 +73,7 @@ export function buildTableBody(
 /**
  * Builds complete table HTML
  */
-export function buildTableHTML(
-  data: TableData,
-  options: PrintTableOptions = {}
-): string {
+export function buildTableHTML(data: TableData, options: PrintTableOptions = {}): string {
   const tableStyles = options.tableStyles ?? ''
   const bordered = options.bordered !== false
 
@@ -168,10 +157,7 @@ export function getTablePrintStyles(options: PrintTableOptions = {}): string {
 /**
  * Prints table data
  */
-export async function printTable(
-  data: TableData,
-  options: PrintTableOptions = {}
-): Promise<void> {
+export async function printTable(data: TableData, options: PrintTableOptions = {}): Promise<void> {
   // Validate table data
   validateTableData(data)
 

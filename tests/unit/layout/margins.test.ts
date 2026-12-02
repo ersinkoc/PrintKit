@@ -123,8 +123,18 @@ describe('margins utilities', () => {
 
 describe('single string margin', () => {
   it('applies a CSS length string to all four sides', () => {
-    expect(normalizeMargins('20mm')).toEqual({ top: '20mm', right: '20mm', bottom: '20mm', left: '20mm' })
-    expect(normalizeMargins('1in')).toEqual({ top: '1in', right: '1in', bottom: '1in', left: '1in' })
+    expect(normalizeMargins('20mm')).toEqual({
+      top: '20mm',
+      right: '20mm',
+      bottom: '20mm',
+      left: '20mm',
+    })
+    expect(normalizeMargins('1in')).toEqual({
+      top: '1in',
+      right: '1in',
+      bottom: '1in',
+      left: '1in',
+    })
     expect(getMarginsInPixels('1in')).toEqual({ top: 96, right: 96, bottom: 96, left: 96 })
   })
 })

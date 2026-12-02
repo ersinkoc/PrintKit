@@ -69,7 +69,7 @@ describe('URL printing', () => {
       })
 
       const result = await fetchURLContent('https://example.com/page.html')
-      
+
       expect(result).toBe(htmlContent)
       expect(mockFetch).toHaveBeenCalledWith('https://example.com/page.html', {
         method: 'GET',
@@ -150,7 +150,7 @@ describe('URL printing', () => {
       mockFetch.mockRejectedValue(new Error('Network error'))
 
       await expect(printURL('https://example.com/page.html', { onError })).rejects.toThrow()
-      
+
       expect(onError).toHaveBeenCalled()
     })
 
@@ -182,14 +182,14 @@ describe('URL printing', () => {
           print: vi.fn(),
         },
       }
-      
+
       vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
         if (tag === 'iframe') {
           return mockIframe
         }
         return document.createElement(tag)
       })
-      
+
       vi.spyOn(document.body, 'appendChild').mockImplementation((node) => {
         // Trigger onload after append
         setTimeout(() => {
@@ -207,7 +207,7 @@ describe('URL printing', () => {
 
     it('should print URL via iframe', async () => {
       const promise = printURLViaIframe('https://example.com/page.html')
-      
+
       await promise
 
       expect(mockIframe.src).toBe('https://example.com/page.html')
@@ -222,7 +222,7 @@ describe('URL printing', () => {
 
     it('should call onBeforePrint callback', async () => {
       const onBeforePrint = vi.fn()
-      
+
       await printURLViaIframe('https://example.com/page.html', { onBeforePrint })
 
       expect(onBeforePrint).toHaveBeenCalled()
@@ -230,7 +230,7 @@ describe('URL printing', () => {
 
     it('should call onAfterPrint callback', async () => {
       const onAfterPrint = vi.fn()
-      
+
       await printURLViaIframe('https://example.com/page.html', { onAfterPrint })
 
       expect(onAfterPrint).toHaveBeenCalled()
@@ -238,7 +238,7 @@ describe('URL printing', () => {
 
     it('should handle iframe load error', async () => {
       const onError = vi.fn()
-      
+
       vi.spyOn(document.body, 'appendChild').mockImplementation((node) => {
         // Trigger onerror instead
         setTimeout(() => {
@@ -249,10 +249,10 @@ describe('URL printing', () => {
         return node
       })
 
-      await expect(
-        printURLViaIframe('https://example.com/page.html', { onError })
-      ).rejects.toThrow('Failed to load URL')
-      
+      await expect(printURLViaIframe('https://example.com/page.html', { onError })).rejects.toThrow(
+        'Failed to load URL'
+      )
+
       expect(onError).toHaveBeenCalled()
       expect(mockIframe.remove).toHaveBeenCalled()
     })
@@ -263,18 +263,18 @@ describe('URL printing', () => {
         throw new Error('Print failed')
       })
 
-      await expect(
-        printURLViaIframe('https://example.com/page.html', { onError })
-      ).rejects.toThrow('Failed to print URL content')
-      
+      await expect(printURLViaIframe('https://example.com/page.html', { onError })).rejects.toThrow(
+        'Failed to print URL content'
+      )
+
       expect(onError).toHaveBeenCalled()
     })
 
     it('should handle missing contentWindow', async () => {
       mockIframe.contentWindow = null
-      
+
       await printURLViaIframe('https://example.com/page.html')
-      
+
       expect(mockIframe.remove).toHaveBeenCalled()
     })
 

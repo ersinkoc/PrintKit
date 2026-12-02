@@ -15,7 +15,12 @@ export default [
       // Repo policy kept from the 1.x config
       '@typescript-eslint/no-unused-vars': [
         'error',
-        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true, caughtErrors: 'none' },
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          ignoreRestSiblings: true,
+          caughtErrors: 'none',
+        },
       ],
       '@typescript-eslint/no-non-null-assertion': 'error',
     },
@@ -27,6 +32,11 @@ export default [
   {
     // Mirrors the README examples verbatim (async handlers passed to onClick, as users write them)
     files: ['tests/types/readme-examples.tsx'],
-    rules: { '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }] },
+    rules: {
+      '@typescript-eslint/no-misused-promises': [
+        'error',
+        { checksVoidReturn: { attributes: false } },
+      ],
+    },
   },
 ]

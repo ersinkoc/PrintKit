@@ -203,7 +203,7 @@ describe('DOM utilities', () => {
       div.appendChild(img)
 
       const promise = waitForImages(div)
-      
+
       // Simulate image load
       setTimeout(() => {
         img.dispatchEvent(new Event('load'))
@@ -219,7 +219,7 @@ describe('DOM utilities', () => {
       div.appendChild(img)
 
       const promise = waitForImages(div)
-      
+
       // Simulate image error
       setTimeout(() => {
         img.dispatchEvent(new Event('error'))

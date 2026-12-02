@@ -54,7 +54,7 @@ export function PrintPreview({
 }: PrintPreviewProps): React.JSX.Element | null {
   // Internal ref for a `target` element or selector
   const internalRef = useRef<HTMLElement | null>(null)
-  
+
   // Use provided ref or internal ref
   const effectiveRef = targetRef ?? internalRef
 
@@ -65,11 +65,7 @@ export function PrintPreview({
     ...(onDownloadProp ? { onDownload: onDownloadProp } : {}),
   }
 
-  const {
-    open,
-    close,
-    isOpen: internalIsOpen,
-  } = usePrintPreview(effectiveRef, previewHookOptions)
+  const { open, close, isOpen: internalIsOpen } = usePrintPreview(effectiveRef, previewHookOptions)
 
   // Resolve the `target` element or selector (before the controlled-open
   // effect below, which may open the preview right away)

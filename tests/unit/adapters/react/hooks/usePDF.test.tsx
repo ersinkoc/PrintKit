@@ -136,20 +136,23 @@ describe('usePDF hook', () => {
     )
   })
 
-  it.each(['toBlob', 'toBase64', 'toDataURL'] as const)('sets error state when %s fails', async (method) => {
-    const { result } = renderHook(() => usePDF())
-    let caught: unknown
-    await act(async () => {
-      try {
-        await result.current[method]('#missing')
-      } catch (e) {
-        caught = e
-      }
-    })
-    expect(caught).toBeInstanceOf(PrintError)
-    expect(result.current.error).toBe(caught)
-    expect(result.current.isExporting).toBe(false)
-  })
+  it.each(['toBlob', 'toBase64', 'toDataURL'] as const)(
+    'sets error state when %s fails',
+    async (method) => {
+      const { result } = renderHook(() => usePDF())
+      let caught: unknown
+      await act(async () => {
+        try {
+          await result.current[method]('#missing')
+        } catch (e) {
+          caught = e
+        }
+      })
+      expect(caught).toBeInstanceOf(PrintError)
+      expect(result.current.error).toBe(caught)
+      expect(result.current.isExporting).toBe(false)
+    }
+  )
 
   it('sets error state when download fails, and clears it', async () => {
     const { result } = renderHook(() => usePDF())

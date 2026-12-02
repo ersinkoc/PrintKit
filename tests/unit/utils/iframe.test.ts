@@ -86,7 +86,7 @@ describe('iframe utilities', () => {
       document.body.appendChild(iframe)
 
       const promise = waitForIframeLoad(iframe)
-      
+
       // Trigger onload
       setTimeout(() => {
         iframe.onload?.(new Event('load'))
@@ -101,7 +101,7 @@ describe('iframe utilities', () => {
       document.body.appendChild(iframe)
 
       const promise = waitForIframeLoad(iframe)
-      
+
       // Trigger onerror
       setTimeout(() => {
         iframe.onerror?.(new Event('error'))
@@ -134,7 +134,7 @@ describe('iframe utilities', () => {
     it('should handle print errors', async () => {
       const iframe = createPrintIframe()
       document.body.appendChild(iframe)
-      
+
       // Mock print to throw
       const contentWindow = iframe.contentWindow!
       contentWindow.print = vi.fn().mockImplementation(() => {
@@ -150,11 +150,11 @@ describe('iframe utilities', () => {
     it('should create iframe with content', async () => {
       const content = '<html><body><p>Test</p></body></html>'
       const iframe = await createPrintableIframe(content)
-      
+
       expect(iframe).toBeDefined()
       expect(iframe.tagName).toBe('IFRAME')
       expect(document.body.contains(iframe)).toBe(true)
-      
+
       document.body.removeChild(iframe)
     })
   })

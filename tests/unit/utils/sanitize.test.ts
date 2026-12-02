@@ -18,9 +18,11 @@ describe('sanitizeDocument', () => {
   })
 
   it('keeps relative stylesheet URLs without a base URL and skips unparsable ones', () => {
-    const doc = '<!DOCTYPE html><html><head><link rel="stylesheet" href="x.css"></head><body></body></html>'
+    const doc =
+      '<!DOCTYPE html><html><head><link rel="stylesheet" href="x.css"></head><body></body></html>'
     expect(sanitizeDocument(doc).styleSheets).toEqual(['x.css'])
-    const bad = '<!DOCTYPE html><html><head><link rel="stylesheet" href="http://[::1"></head><body></body></html>'
+    const bad =
+      '<!DOCTYPE html><html><head><link rel="stylesheet" href="http://[::1"></head><body></body></html>'
     expect(sanitizeDocument(bad, 'https://example.com/').styleSheets).toEqual([])
   })
 })

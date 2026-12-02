@@ -65,16 +65,11 @@ export function formatJSON(data: unknown, indent = 2): string {
 /**
  * Builds HTML content for JSON printing
  */
-export function buildJSONHTML(
-  data: unknown,
-  options: PrintJSONOptions = {}
-): string {
+export function buildJSONHTML(data: unknown, options: PrintJSONOptions = {}): string {
   const { indent = 2, syntaxHighlight = false } = options
 
   const formatted = formatJSON(data, indent)
-  const content = syntaxHighlight
-    ? syntaxHighlightJSON(formatted)
-    : escapeHTML(formatted)
+  const content = syntaxHighlight ? syntaxHighlightJSON(formatted) : escapeHTML(formatted)
 
   return `
     <pre class="print-json" style="
@@ -120,10 +115,7 @@ export function getJSONPrintStyles(): string {
 /**
  * Prints JSON data
  */
-export async function printJSON(
-  data: unknown,
-  options: PrintJSONOptions = {}
-): Promise<void> {
+export async function printJSON(data: unknown, options: PrintJSONOptions = {}): Promise<void> {
   if (data === undefined) {
     throw createPrintError('ELEMENT_NOT_FOUND', 'JSON data is undefined')
   }

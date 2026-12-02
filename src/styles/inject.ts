@@ -64,9 +64,7 @@ export function buildLinkTags(hrefs: string[]): string {
 /**
  * Combines multiple style sources into a single CSS string
  */
-export function combineStyles(
-  sources: Array<string | string[] | undefined>
-): string {
+export function combineStyles(sources: Array<string | string[] | undefined>): string {
   const result: string[] = []
 
   for (const source of sources) {

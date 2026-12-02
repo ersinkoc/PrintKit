@@ -168,7 +168,9 @@ export function createPDFDocument(
     xref += `${String(offsets[id] ?? 0).padStart(10, '0')} 00000 n \n`
   }
   write(xref)
-  write(`trailer\n<< /Size ${objectCount + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`)
+  write(
+    `trailer\n<< /Size ${objectCount + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
+  )
 
   const result = new Uint8Array(length)
   let position = 0
@@ -268,14 +270,15 @@ class PDFExporterImpl implements PDFExporter {
    */
   async toBase64(target: PrintTarget, options?: PDFOptions): Promise<string> {
     const blob = await this.toBlob(target, options)
-    
+
     return new Promise((resolve, reject) => {
       const reader = new FileReader()
       reader.onloadend = () => {
         const result = reader.result as string
         resolve(result.split(',')[1] ?? '')
       }
-      reader.onerror = () => reject(createPrintError('PDF_EXPORT_FAILED', 'Failed to convert to base64'))
+      reader.onerror = () =>
+        reject(createPrintError('PDF_EXPORT_FAILED', 'Failed to convert to base64'))
       reader.readAsDataURL(blob)
     })
   }
@@ -285,11 +288,12 @@ class PDFExporterImpl implements PDFExporter {
    */
   async toDataURL(target: PrintTarget, options?: PDFOptions): Promise<string> {
     const blob = await this.toBlob(target, options)
-    
+
     return new Promise((resolve, reject) => {
       const reader = new FileReader()
       reader.onloadend = () => resolve(reader.result as string)
-      reader.onerror = () => reject(createPrintError('PDF_EXPORT_FAILED', 'Failed to convert to data URL'))
+      reader.onerror = () =>
+        reject(createPrintError('PDF_EXPORT_FAILED', 'Failed to convert to data URL'))
       reader.readAsDataURL(blob)
     })
   }
@@ -297,19 +301,15 @@ class PDFExporterImpl implements PDFExporter {
   /**
    * Downloads the PDF
    */
-  async download(
-    target: PrintTarget,
-    filename: string,
-    options?: PDFOptions
-  ): Promise<void> {
+  async download(target: PrintTarget, filename: string, options?: PDFOptions): Promise<void> {
     const blob = await this.toBlob(target, options)
-    
+
     // Create download link
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
     link.download = filename.endsWith('.pdf') ? filename : `${filename}.pdf`
-    
+
     // Trigger download
     document.body.appendChild(link)
     link.click()
@@ -323,11 +323,7 @@ class PDFExporterImpl implements PDFExporter {
   /**
    * Downloads PDF from HTML string
    */
-  async downloadHTML(
-    html: string,
-    filename: string,
-    options?: PDFOptions
-  ): Promise<void> {
+  async downloadHTML(html: string, filename: string, options?: PDFOptions): Promise<void> {
     // Create temporary element. The HTML is sanitized first: it is inserted
     // into the live page, where inline event handlers would run.
     const container = createContainer()

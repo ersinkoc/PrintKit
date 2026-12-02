@@ -5,7 +5,7 @@ import { PrintProvider } from '../../../../../src/adapters/react/provider'
 describe('React Components', () => {
   afterEach(() => {
     vi.restoreAllMocks()
-    document.querySelectorAll('.printkit-preview-modal').forEach(el => el.remove())
+    document.querySelectorAll('.printkit-preview-modal').forEach((el) => el.remove())
   })
 
   describe('PrintProvider', () => {
@@ -15,7 +15,7 @@ describe('React Components', () => {
           <div data-testid="child">Child content</div>
         </PrintProvider>
       )
-      
+
       expect(screen.getByTestId('child').textContent).toBe('Child content')
     })
   })

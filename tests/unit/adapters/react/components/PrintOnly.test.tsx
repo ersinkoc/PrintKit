@@ -9,7 +9,7 @@ describe('PrintOnly component', () => {
         <p>Print only content</p>
       </PrintOnly>
     )
-    
+
     expect(screen.getByText('Print only content')).toBeDefined()
   })
 
@@ -19,7 +19,7 @@ describe('PrintOnly component', () => {
         <p>Content</p>
       </PrintOnly>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.className).toContain('print-only')
   })
@@ -30,7 +30,7 @@ describe('PrintOnly component', () => {
         <p>Content</p>
       </PrintOnly>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.className).toContain('custom')
     expect(wrapper.className).toContain('print-only')
@@ -42,7 +42,7 @@ describe('PrintOnly component', () => {
         <p>Content</p>
       </PrintOnly>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.style.display).toBe('none')
   })
@@ -53,7 +53,7 @@ describe('PrintOnly component', () => {
         <p>Content</p>
       </PrintOnly>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.tagName).toBe('DIV')
   })
@@ -64,7 +64,7 @@ describe('PrintOnly component', () => {
         <p>Content</p>
       </PrintOnly>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.tagName).toBe('SECTION')
   })
@@ -75,7 +75,7 @@ describe('PrintOnly component', () => {
         <p>Content</p>
       </PrintOnly>
     )
-    
+
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.style.color).toBe('red')
   })
@@ -87,7 +87,7 @@ describe('PrintOnly component', () => {
         <p>Second</p>
       </PrintOnly>
     )
-    
+
     expect(screen.getByText('First')).toBeDefined()
     expect(screen.getByText('Second')).toBeDefined()
   })

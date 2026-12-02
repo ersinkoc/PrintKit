@@ -15,7 +15,11 @@ describe('usePrint options', () => {
 
   it('does not accumulate styles across re-renders', async () => {
     const { result, rerender } = renderHook(() =>
-      usePrint({ styles: '.hook-style{color:red}', styleSheets: ['/hook.css'], removeAfterPrint: false })
+      usePrint({
+        styles: '.hook-style{color:red}',
+        styleSheets: ['/hook.css'],
+        removeAfterPrint: false,
+      })
     )
     for (let i = 0; i < 5; i++) rerender()
 
@@ -30,7 +34,9 @@ describe('usePrint options', () => {
 
   it('applies provider, hook and call options once each', async () => {
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <PrintProvider defaultOptions={{ styles: '.ctx{}', title: 'From context', removeAfterPrint: false }}>
+      <PrintProvider
+        defaultOptions={{ styles: '.ctx{}', title: 'From context', removeAfterPrint: false }}
+      >
         {children}
       </PrintProvider>
     )
@@ -50,9 +56,12 @@ describe('usePrint options', () => {
   })
 
   it('uses the latest hook options', async () => {
-    const { result, rerender } = renderHook(({ title }) => usePrint({ title, removeAfterPrint: false }), {
-      initialProps: { title: 'First' },
-    })
+    const { result, rerender } = renderHook(
+      ({ title }) => usePrint({ title, removeAfterPrint: false }),
+      {
+        initialProps: { title: 'First' },
+      }
+    )
     rerender({ title: 'Second' })
 
     await act(async () => {

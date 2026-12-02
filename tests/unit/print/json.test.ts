@@ -32,8 +32,8 @@ describe('json utilities', () => {
       const result = formatJSON({
         user: {
           name: 'John',
-          age: 30
-        }
+          age: 30,
+        },
       })
       expect(result).toContain('user')
       expect(result).toContain('name')
@@ -133,20 +133,24 @@ describe('json utilities', () => {
     })
 
     it('should print with custom styles', async () => {
-      await expect(printJSON({ data: 'test' }, { styles: '.custom { color: red; }' })).resolves.toBeUndefined()
+      await expect(
+        printJSON({ data: 'test' }, { styles: '.custom { color: red; }' })
+      ).resolves.toBeUndefined()
     })
 
     it('should print with array of styles', async () => {
-      await expect(printJSON({ data: 'test' }, { styles: ['.a {}', '.b {}'] })).resolves.toBeUndefined()
+      await expect(
+        printJSON({ data: 'test' }, { styles: ['.a {}', '.b {}'] })
+      ).resolves.toBeUndefined()
     })
 
     it('should print nested objects', async () => {
       const nested = {
         level1: {
           level2: {
-            level3: 'deep'
-          }
-        }
+            level3: 'deep',
+          },
+        },
       }
       await expect(printJSON(nested)).resolves.toBeUndefined()
     })

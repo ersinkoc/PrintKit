@@ -43,42 +43,29 @@ export interface PrintableRef {
 /**
  * Component that wraps content and makes it printable
  */
-export const Printable = forwardRef<PrintableRef, PrintableProps>(
-  function Printable(
-    {
-      children,
-      className,
-      style,
-      id,
-      ...printOptions
-    }: PrintableProps,
-    ref: Ref<PrintableRef>
-  ): React.JSX.Element {
-    const containerRef = useRef<HTMLDivElement>(null)
-    const { print } = usePrint(printOptions)
+export const Printable = forwardRef<PrintableRef, PrintableProps>(function Printable(
+  { children, className, style, id, ...printOptions }: PrintableProps,
+  ref: Ref<PrintableRef>
+): React.JSX.Element {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const { print } = usePrint(printOptions)
 
-    useImperativeHandle(
-      ref,
-      () => ({
-        print: async (options?: PrintOptions) => {
-          if (containerRef.current) {
-            await print(containerRef.current, options)
-          }
-        },
-        getElement: () => containerRef.current,
-      }),
-      [print]
-    )
+  useImperativeHandle(
+    ref,
+    () => ({
+      print: async (options?: PrintOptions) => {
+        if (containerRef.current) {
+          await print(containerRef.current, options)
+        }
+      },
+      getElement: () => containerRef.current,
+    }),
+    [print]
+  )
 
-    return (
-      <div
-        ref={containerRef}
-        id={id}
-        className={className}
-        style={style}
-      >
-        {children}
-      </div>
-    )
-  }
-)
+  return (
+    <div ref={containerRef} id={id} className={className} style={style}>
+      {children}
+    </div>
+  )
+})

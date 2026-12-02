@@ -166,9 +166,5 @@ export function getPrintBackgroundStyles(): string {
  * Combines all default styles
  */
 export function getAllDefaultStyles(): string {
-  return [
-    getBaseDocumentStyles(),
-    getDefaultPrintStyles(),
-    getPrintBackgroundStyles(),
-  ].join('\n')
+  return [getBaseDocumentStyles(), getDefaultPrintStyles(), getPrintBackgroundStyles()].join('\n')
 }

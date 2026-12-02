@@ -335,7 +335,9 @@ class PrintPreviewImpl implements PrintPreview {
     // Dialog title (visually hidden: the toolbar is the visible header)
     const title = document.createElement('h2')
     title.id = titleId
-    title.textContent = this.options.title ? `Print preview: ${this.options.title}` : 'Print preview'
+    title.textContent = this.options.title
+      ? `Print preview: ${this.options.title}`
+      : 'Print preview'
     title.style.cssText =
       'position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;'
     container.appendChild(title)
@@ -393,7 +395,7 @@ class PrintPreviewImpl implements PrintPreview {
       pageInfo.className = 'printkit-page-info'
       pageInfo.style.cssText = 'font-size: 14px; color: #666;'
       pageInfo.textContent = `Page ${this.currentPage} of ${this.totalPages}`
-      
+
       leftGroup.appendChild(prevBtn)
       leftGroup.appendChild(pageInfo)
       leftGroup.appendChild(nextBtn)
@@ -443,11 +445,7 @@ class PrintPreviewImpl implements PrintPreview {
     return toolbar
   }
 
-  private createButton(
-    text: string,
-    onClick: () => unknown,
-    primary = false
-  ): HTMLButtonElement {
+  private createButton(text: string, onClick: () => unknown, primary = false): HTMLButtonElement {
     const button = document.createElement('button')
     button.textContent = text
     button.onclick = onClick
@@ -644,9 +642,6 @@ class PrintPreviewImpl implements PrintPreview {
 /**
  * Creates a new PrintPreview instance
  */
-export function createPrintPreview(
-  target: PrintTarget,
-  options?: PreviewOptions
-): PrintPreview {
+export function createPrintPreview(target: PrintTarget, options?: PreviewOptions): PrintPreview {
   return new PrintPreviewImpl(target, options)
 }

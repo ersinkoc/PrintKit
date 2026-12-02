@@ -21,6 +21,11 @@ describe('server-side rendering', () => {
 describe('server-side sanitizeDocument', () => {
   it('escapes the whole document when no DOM parser is available', async () => {
     const { sanitizeDocument } = await import('../../src/utils/sanitize')
-    expect(sanitizeDocument('<b>x</b>')).toEqual({ body: '&lt;b&gt;x&lt;/b&gt;', styles: [], styleSheets: [], title: '' })
+    expect(sanitizeDocument('<b>x</b>')).toEqual({
+      body: '&lt;b&gt;x&lt;/b&gt;',
+      styles: [],
+      styleSheets: [],
+      title: '',
+    })
   })
 })

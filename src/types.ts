@@ -92,14 +92,8 @@ export interface Printer {
   print(target: PrintTarget, options?: PrintOptions): Promise<void>
   printHTML(html: string, options?: PrintOptions): Promise<void>
   printURL(url: string, options?: PrintOptions): Promise<void>
-  printImage(
-    src: string | HTMLImageElement,
-    options?: PrintOptions
-  ): Promise<void>
-  printImages(
-    sources: (string | HTMLImageElement)[],
-    options?: PrintOptions
-  ): Promise<void>
+  printImage(src: string | HTMLImageElement, options?: PrintOptions): Promise<void>
+  printImages(sources: (string | HTMLImageElement)[], options?: PrintOptions): Promise<void>
   printJSON(data: unknown, options?: PrintJSONOptions): Promise<void>
   printTable(data: TableData, options?: PrintTableOptions): Promise<void>
 
@@ -191,16 +185,8 @@ export interface PDFExporter {
   toBlob(target: PrintTarget, options?: PDFOptions): Promise<Blob>
   toBase64(target: PrintTarget, options?: PDFOptions): Promise<string>
   toDataURL(target: PrintTarget, options?: PDFOptions): Promise<string>
-  download(
-    target: PrintTarget,
-    filename: string,
-    options?: PDFOptions
-  ): Promise<void>
-  downloadHTML(
-    html: string,
-    filename: string,
-    options?: PDFOptions
-  ): Promise<void>
+  download(target: PrintTarget, filename: string, options?: PDFOptions): Promise<void>
+  downloadHTML(html: string, filename: string, options?: PDFOptions): Promise<void>
 }
 
 // ============ PRINT JOB ============
@@ -228,12 +214,7 @@ export type NewPrintJob = Omit<PrintJob, 'id' | 'status' | 'createdAt' | 'attemp
 // ============ QUEUE EVENTS ============
 
 export type QueueEvent =
-  | 'jobStart'
-  | 'jobComplete'
-  | 'jobError'
-  | 'queueComplete'
-  | 'queuePause'
-  | 'queueResume'
+  'jobStart' | 'jobComplete' | 'jobError' | 'queueComplete' | 'queuePause' | 'queueResume'
 
 export type QueueEventHandler<E extends QueueEvent> = E extends 'jobError'
   ? (job: PrintJob, error: Error) => void
