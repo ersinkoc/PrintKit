@@ -147,6 +147,38 @@ describe('iframe utilities', () => {
   })
 
   describe('createPrintableIframe', () => {
+    it('prints without a subresource that never finishes loading (no load event)', async () => {
+      // A stalled image request holds back the frame's load event. The frame
+      // used to wait for it until the 30 s load timeout and then fail.
+      vi.useFakeTimers()
+      const create = document.createElement
+      document.createElement = (tagName: string) => {
+        const element = create.call(document, tagName)
+        if (tagName.toLowerCase() === 'iframe') {
+          Object.defineProperty(element, 'onload', { get: () => null, set: () => undefined })
+        }
+        return element
+      }
+      try {
+        let result: HTMLIFrameElement | Error | undefined
+        createPrintableIframe('<p>Report</p><img src="stalled.png">').then(
+          (iframe) => (result = iframe),
+          (error: Error) => (result = error)
+        )
+        await vi.advanceTimersByTimeAsync(9900)
+        expect(result).toBeUndefined()
+        await vi.advanceTimersByTimeAsync(200)
+        expect(result).toBeInstanceOf(HTMLIFrameElement)
+        expect(document.body.contains(result as HTMLIFrameElement)).toBe(true)
+        ;(result as HTMLIFrameElement).remove()
+        // The load timeout running out later is not reported anywhere.
+        await vi.advanceTimersByTimeAsync(30000)
+      } finally {
+        document.createElement = create
+        vi.useRealTimers()
+      }
+    })
+
     it('should create iframe with content', async () => {
       const content = '<html><body><p>Test</p></body></html>'
       const iframe = await createPrintableIframe(content)

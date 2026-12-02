@@ -814,6 +814,45 @@ describe('PrintPreview', () => {
       expect(document.activeElement).not.toBe(opener)
     })
 
+    it('wraps from a <summary>, the last tab stop of the content', () => {
+      // A <summary> is focusable but was missing from the trap's list, so Tab
+      // from it was left to the browser and focus left the modal.
+      container.innerHTML = '<details><summary>More</summary><p>details</p></details>'
+      const preview = createPrintPreview('#test-content')
+      preview.open()
+      const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
+      dialog.querySelector<HTMLElement>('summary')!.focus()
+      expect(tab().defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(dialog.querySelector('button'))
+      expect(tab(true).defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(dialog.querySelector('summary'))
+      preview.close()
+    })
+
+    it('skips controls the browser does not render (display: none, closed <details>)', () => {
+      // jsdom has no layout (nor checkVisibility()): a stand-in gives the browser's answer.
+      const proto = HTMLElement.prototype as { checkVisibility?: () => boolean }
+      proto.checkVisibility = function (this: HTMLElement) {
+        return !this.classList.contains('not-rendered')
+      }
+      try {
+        container.innerHTML = '<input id="field"><button class="not-rendered">Hidden</button>'
+        const preview = createPrintPreview('#test-content')
+        preview.open()
+        const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
+        // (by tag: jsdom resolves '#field' to the original, outside the dialog)
+        dialog.querySelector<HTMLElement>('input')!.focus()
+        // The input is the last control the browser can focus: Tab wraps.
+        expect(tab().defaultPrevented).toBe(true)
+        expect(document.activeElement).toBe(dialog.querySelector('button'))
+        expect(tab(true).defaultPrevented).toBe(true)
+        expect(document.activeElement).toBe(dialog.querySelector('input'))
+        preview.close()
+      } finally {
+        delete proto.checkVisibility
+      }
+    })
+
     it('keeps focus on the dialog when it has nothing to tab to', () => {
       container.innerHTML = '<p>text</p>'
       const preview = createPrintPreview('#test-content', { modal: { showToolbar: false } })

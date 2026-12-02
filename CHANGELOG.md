@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Real-browser test suite** (`npm run test:browser`, `vitest.config.browser.mts`,
+  `tests/browser`; Vitest browser mode with Playwright's Chromium): the hidden
+  print frame (printed from its own window, removed afterwards, no script in its
+  document), slow, lazy and stalled images before `print()`, `@page` sizes,
+  margins and page breaks laid out by Chromium's print engine, the preview
+  dialog with real Tab / Shift+Tab / Escape presses (focus trap, focus restore),
+  its paper-size layout and zoom, PDF export rendered through SVG and canvas,
+  and `download()` revoking its object URL only after the browser has the file.
+  It runs in the `Browser tests` workflow, not in `npm run check`; locally
+  `PW_CHANNEL=chrome npm run test:browser` uses an installed Chrome.
+
+### Fixed
+
+- **Focus could leave the print preview dialog.** The focus trap counted
+  controls the browser cannot tab to (hidden with `display: none`, inside a
+  closed `<details>`, `tabindex="-1"`, inert) and missed ones it can (a
+  `<summary>`, `contenteditable`, `iframe`, media with `controls`). When the
+  previewed content ended with such an element, Tab from the last real control
+  moved focus to the page behind the modal. Only rendered tab stops count now
+  (`checkVisibility()` where available).
+- **A stalled image kept the page from printing.** An image request that never
+  finished held back the print frame's `load` event, and after 30 seconds the
+  print failed with `IFRAME_LOAD_FAILED`. The frame now waits at most
+  10 seconds for its images and stylesheets and then prints without the ones
+  that are still missing.
+
 ## [1.3.1] - 2026-12-02
 
 ### Fixed

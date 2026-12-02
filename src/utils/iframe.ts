@@ -126,6 +126,32 @@ export function printIframe(iframe: HTMLIFrameElement): Promise<void> {
 }
 
 /**
+ * How long the print frame waits for its subresources (images, stylesheets)
+ * before printing without the ones that have not finished. Without it, a single
+ * stalled image request held back the frame's load event until the load
+ * timeout, and the document was never printed.
+ */
+const SUBRESOURCE_TIMEOUT = 10000
+
+/**
+ * Resolves `delay` ms from now if the frame's document has been parsed by then
+ * (only its subresources are missing); stays pending otherwise.
+ */
+function parsedAfter(
+  iframe: HTMLIFrameElement,
+  delay: number
+): { promise: Promise<void>; cancel: () => void } {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const promise = new Promise<void>((resolve) => {
+    timer = setTimeout(() => {
+      const doc = iframe.contentDocument
+      if (doc && doc.readyState !== 'loading') resolve()
+    }, delay)
+  })
+  return { promise, cancel: () => clearTimeout(timer) }
+}
+
+/**
  * Creates an iframe with content and returns it ready for printing
  */
 export async function createPrintableIframe(
@@ -139,13 +165,15 @@ export async function createPrintableIframe(
     // Listen for load before writing: some browsers fire it as soon as the
     // written document finishes parsing.
     const loaded = waitForIframeLoad(iframe, timeout)
+    // Once the race below is decided, a later rejection has no one to report to
+    loaded.catch(() => undefined)
+    writeToIframe(iframe, content)
+    const parsed = parsedAfter(iframe, SUBRESOURCE_TIMEOUT)
     try {
-      writeToIframe(iframe, content)
-    } catch (error) {
-      loaded.catch(() => undefined)
-      throw error
+      await Promise.race([loaded, parsed.promise])
+    } finally {
+      parsed.cancel()
     }
-    await loaded
   } catch (error) {
     // Do not leave a hidden iframe behind when the document cannot be loaded
     destroyIframe(iframe)

@@ -62,21 +62,44 @@ const MAX_ZOOM = 200
 const ZOOM_STEP = 25
 
 /**
- * Candidate tab stops inside the preview dialog
+ * Candidate tab stops inside the preview dialog (the previewed content can
+ * bring any focusable element along)
  */
 const FOCUSABLE_SELECTOR = [
   'a[href]',
+  'area[href]',
   'button:not([disabled])',
   'input:not([disabled]):not([type="hidden"])',
   'select:not([disabled])',
   'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
+  'iframe',
+  'audio[controls]',
+  'video[controls]',
+  'details > summary:first-of-type',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[tabindex]',
 ].join(',')
 
 let previewCount = 0
 
+/**
+ * Whether the browser can tab to a candidate: not taken out of the tab order
+ * (negative tabindex, inert) and rendered (not display: none, not hidden, not
+ * inside a closed <details>). Where checkVisibility() is missing, every
+ * candidate counts.
+ */
+function isTabStop(element: HTMLElement): boolean {
+  const tabindex = element.getAttribute('tabindex')
+  if (tabindex !== null && Number.parseInt(tabindex, 10) < 0) return false
+  if (element.closest('[inert]')) return false
+  const visible = (element as { checkVisibility?: (options?: object) => boolean }).checkVisibility
+  return typeof visible === 'function'
+    ? visible.call(element, { visibilityProperty: true, checkVisibilityCSS: true })
+    : true
+}
+
 function getFocusables(dialog: HTMLElement): HTMLElement[] {
-  return Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+  return Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(isTabStop)
 }
 
 /**
