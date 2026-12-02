@@ -294,7 +294,7 @@ export function Home() {
             
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800/50 rounded-full text-sm text-slate-400 mb-6 border border-slate-700">
               <Package className="w-4 h-4" />
-              v1.1.1 - Zero Dependencies - TypeScript
+              v1.2.0 - Zero Dependencies - TypeScript
             </div>
             
             <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
