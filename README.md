@@ -69,11 +69,11 @@ const preview = createPrintPreview('#content', {
   modal: { zoom: 75 }
 })
 
-preview.open()      // Open preview modal
-preview.zoomIn()    // Zoom controls
-preview.print()     // Print from preview
-preview.download()  // Download as PDF
-preview.close()     // Close modal
+preview.open()            // Open preview modal
+preview.zoomIn()          // Zoom controls
+await preview.print()     // Print from preview
+await preview.download()  // Download as PDF
+preview.close()           // Close modal
 ```
 
 ### PDF Export
@@ -148,7 +148,7 @@ function Invoice() {
   // A Printable ref exposes print() and getElement()
   const contentRef = useRef<PrintableRef>(null)
 
-  const handlePrint = () => contentRef.current?.print()
+  const handlePrint = () => void contentRef.current?.print()
   const handleDownload = () => {
     const element = contentRef.current?.getElement()
     if (element) void download(element, 'invoice.pdf')
@@ -164,7 +164,7 @@ function Invoice() {
           {isExporting ? 'Exporting...' : 'Download PDF'}
         </button>
         {/* usePrint().print takes an element or a selector */}
-        <button onClick={() => print('#invoice-summary')}>Print summary</button>
+        <button onClick={() => void print('#invoice-summary')}>Print summary</button>
       </NoPrint>
 
       <Printable ref={contentRef}>
@@ -215,7 +215,7 @@ const printer = createPrinter()
 
 // Print element by selector or reference
 await printer.print('#content')
-await printer.print(document.getElementById('content'))
+await printer.print(document.getElementById('content')!)
 
 // Print HTML string
 await printer.printHTML('<h1>Hello World</h1>')
@@ -258,7 +258,7 @@ queue.add({ content: '#invoice3', priority: 'low' })
 // Event listeners
 queue.on('jobStart', (job) => console.log('Started:', job.id))
 queue.on('jobComplete', (job) => console.log('Done:', job.id))
-queue.on('jobError', (job, error) => console.error('Failed:', error))
+queue.on('jobError', (job, error) => console.error('Failed:', job.id, error))
 
 // Process queue
 await queue.printAll()
@@ -308,7 +308,14 @@ interface PrintOptions {
   onBeforePrint?: () => void | Promise<void>
   onAfterPrint?: () => void
   onError?: (error: PrintError) => void
-  onProgress?: (percent: number) => void  // PDF export only
+}
+
+// PDF export takes PDFOptions: PrintOptions plus
+interface PDFOptions extends PrintOptions {
+  quality?: number                // JPEG quality, 0-1
+  scale?: number                  // Render scale
+  metadata?: { title, author, subject, keywords, creator, creationDate }
+  onProgress?: (percent: number) => void
 }
 ```
 

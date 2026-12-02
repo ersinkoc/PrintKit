@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- README examples are now tested verbatim (`tests/readme/readme-examples.test.tsx`,
+  with a drift guard). Fixed examples that did not compile or misled:
+  `printer.print(document.getElementById('content'))` passed `HTMLElement | null`
+  (now `...('content')!`); `onProgress` was listed under `PrintOptions`, but only
+  PDF export takes it (the options block now shows `PDFOptions` with `quality`,
+  `scale`, `metadata` and `onProgress`); the preview example awaits `print()` and
+  `download()`; the React example marks its unawaited `print()` calls with `void`
+  like `download()`; the `jobError` listener uses its `job` argument.
+
 ## [1.3.2] - 2026-12-02
 
 ### Added
