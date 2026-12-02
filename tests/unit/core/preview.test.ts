@@ -195,6 +195,26 @@ describe('PrintPreview', () => {
       
       expect(preview.getZoom()).toBeGreaterThanOrEqual(25)
     })
+
+    it('steps to the next level from a zoom that is not on the grid', () => {
+      const preview = createPrintPreview('#test-content', { modal: { zoom: 80 } })
+      preview.open()
+
+      preview.zoomIn()
+      expect(preview.getZoom()).toBe(100)
+
+      preview.setZoom(110)
+      preview.zoomIn()
+      expect(preview.getZoom()).toBe(125)
+
+      preview.setZoom(110)
+      preview.zoomOut()
+      expect(preview.getZoom()).toBe(100)
+
+      preview.setZoom(30)
+      preview.zoomOut()
+      expect(preview.getZoom()).toBe(25)
+    })
   })
 
   describe('page navigation', () => {

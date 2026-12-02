@@ -34,7 +34,8 @@ export function normalizeUnit(value: number | string | undefined): string {
  * Checks if a page size is a standard size name
  */
 export function isPageSizeName(size: PageSize): size is PageSizeName {
-  return typeof size === 'string' && size in PAGE_SIZES
+  // Own keys only: `'toString' in PAGE_SIZES` is true
+  return typeof size === 'string' && Object.prototype.hasOwnProperty.call(PAGE_SIZES, size)
 }
 
 /**
@@ -48,6 +49,9 @@ export function getPageDimensions(
 
   if (isPageSizeName(size)) {
     dimensions = { ...PAGE_SIZES[size] }
+  } else if (typeof size === 'string') {
+    // Unknown name (e.g. 'a4', 'B5'): use the default size, as validateOptions warns
+    dimensions = { ...PAGE_SIZES.A4 }
   } else {
     dimensions = {
       width: normalizeUnit(size.width),

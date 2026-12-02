@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Print preview zoomed out on "+" from an off-grid zoom.** `zoomIn()` (and the
+  toolbar `+` button / `Ctrl +`) from a level that is not one of the preset
+  steps — `modal: { zoom: 80 }` or `setZoom(110)` — jumped to 25%. It now goes
+  to the next preset above the current level (80 → 100, 110 → 125), and
+  `zoomOut()` to the next preset below it (110 → 100).
+- **An unknown `pageSize` name produced a zero-sized page.** A name that is not
+  one of `A3`, `A4`, `A5`, `Letter`, `Legal`, `Tabloid` (for example `'a4'` or
+  `'B5'` from a settings file) printed with `@page { size: 0mm 0mm }`, rendered
+  a 0×0 preview page and broke PDF export, although the warning said the default
+  would be used. It now falls back to A4. Names such as `'toString'` no longer
+  throw.
+- **`onError` was not called for failures before printing started.** The
+  `Printer` methods (`print()`, `printHTML()`, `printImage()`, `printImages()`,
+  `printJSON()`, `printTable()`) only reported failures from the print frame
+  itself; a target that was not found, empty HTML, an image that failed to load,
+  invalid table data or an unsupported environment rejected the promise without
+  calling `onError`. Every failure is now reported once through `onError`
+  (including one set with `createPrinter()` / `setDefaultOptions()`), and the
+  same error is still thrown.
+
 ## [1.2.0] - 2026-12-02
 
 ### Changed

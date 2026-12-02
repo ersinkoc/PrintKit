@@ -173,12 +173,9 @@ class PrintPreviewImpl implements PrintPreview {
    * Zooms in
    */
   zoomIn(): void {
-    const currentIndex = ZOOM_LEVELS.indexOf(this.zoomLevel)
-    if (currentIndex < ZOOM_LEVELS.length - 1) {
-      this.zoomLevel = ZOOM_LEVELS[currentIndex + 1] ?? this.zoomLevel + ZOOM_STEP
-    } else {
-      this.zoomLevel = Math.min(MAX_ZOOM, this.zoomLevel + ZOOM_STEP)
-    }
+    // Next level above the current one, which may be off the grid (setZoom(110))
+    const next = ZOOM_LEVELS.find((level) => level > this.zoomLevel)
+    this.zoomLevel = next ?? Math.min(MAX_ZOOM, this.zoomLevel + ZOOM_STEP)
     this.updateZoom()
   }
 
@@ -186,12 +183,8 @@ class PrintPreviewImpl implements PrintPreview {
    * Zooms out
    */
   zoomOut(): void {
-    const currentIndex = ZOOM_LEVELS.indexOf(this.zoomLevel)
-    if (currentIndex > 0) {
-      this.zoomLevel = ZOOM_LEVELS[currentIndex - 1] ?? this.zoomLevel - ZOOM_STEP
-    } else {
-      this.zoomLevel = Math.max(MIN_ZOOM, this.zoomLevel - ZOOM_STEP)
-    }
+    const previous = [...ZOOM_LEVELS].reverse().find((level) => level < this.zoomLevel)
+    this.zoomLevel = previous ?? Math.max(MIN_ZOOM, this.zoomLevel - ZOOM_STEP)
     this.updateZoom()
   }
 

@@ -8,7 +8,7 @@ import type {
 } from '../types'
 import { isPrintSupported } from '../utils/detect'
 import { createPrintError } from '../errors'
-import { printElement } from '../print/element'
+import { printElement, reportError } from '../print/element'
 import { printHTML } from '../print/html'
 import { printURL } from '../print/url'
 import { printImage, printImages } from '../print/image'
@@ -39,36 +39,21 @@ class PrinterImpl implements Printer {
    * Prints an element or elements
    */
   async print(target: PrintTarget, options?: PrintOptions): Promise<void> {
-    if (!isPrintSupported()) {
-      throw createPrintError('PRINT_NOT_SUPPORTED')
-    }
-
-    const mergedOptions = mergeOptions(this.defaultOptions, options)
-    await printElement(target, mergedOptions)
+    await this.run(options, (mergedOptions) => printElement(target, mergedOptions))
   }
 
   /**
    * Prints HTML content
    */
   async printHTML(html: string, options?: PrintOptions): Promise<void> {
-    if (!isPrintSupported()) {
-      throw createPrintError('PRINT_NOT_SUPPORTED')
-    }
-
-    const mergedOptions = mergeOptions(this.defaultOptions, options)
-    await printHTML(html, mergedOptions)
+    await this.run(options, (mergedOptions) => printHTML(html, mergedOptions))
   }
 
   /**
    * Prints content from a URL
    */
   async printURL(url: string, options?: PrintOptions): Promise<void> {
-    if (!isPrintSupported()) {
-      throw createPrintError('PRINT_NOT_SUPPORTED')
-    }
-
-    const mergedOptions = mergeOptions(this.defaultOptions, options)
-    await printURL(url, mergedOptions)
+    await this.run(options, (mergedOptions) => printURL(url, mergedOptions))
   }
 
   /**
@@ -78,12 +63,7 @@ class PrinterImpl implements Printer {
     src: string | HTMLImageElement,
     options?: PrintOptions
   ): Promise<void> {
-    if (!isPrintSupported()) {
-      throw createPrintError('PRINT_NOT_SUPPORTED')
-    }
-
-    const mergedOptions = mergeOptions(this.defaultOptions, options)
-    await printImage(src, mergedOptions)
+    await this.run(options, (mergedOptions) => printImage(src, mergedOptions))
   }
 
   /**
@@ -93,36 +73,46 @@ class PrinterImpl implements Printer {
     sources: (string | HTMLImageElement)[],
     options?: PrintOptions
   ): Promise<void> {
-    if (!isPrintSupported()) {
-      throw createPrintError('PRINT_NOT_SUPPORTED')
-    }
-
-    const mergedOptions = mergeOptions(this.defaultOptions, options)
-    await printImages(sources, mergedOptions)
+    await this.run(options, (mergedOptions) => printImages(sources, mergedOptions))
   }
 
   /**
    * Prints JSON data
    */
   async printJSON(data: unknown, options?: PrintJSONOptions): Promise<void> {
-    if (!isPrintSupported()) {
-      throw createPrintError('PRINT_NOT_SUPPORTED')
-    }
-
-    const mergedOptions = mergeOptions(this.defaultOptions, options)
-    await printJSON(data, mergedOptions)
+    await this.run(options, (mergedOptions) => printJSON(data, mergedOptions))
   }
 
   /**
    * Prints table data
    */
   async printTable(data: TableData, options?: PrintTableOptions): Promise<void> {
-    if (!isPrintSupported()) {
-      throw createPrintError('PRINT_NOT_SUPPORTED')
-    }
+    await this.run(options, (mergedOptions) => printTable(data, mergedOptions))
+  }
 
-    const mergedOptions = mergeOptions(this.defaultOptions, options)
-    await printTable(data, mergedOptions)
+  /**
+   * Runs a print job with the merged options. Every failure, including the
+   * ones raised before the print frame exists (target not found, empty HTML,
+   * image that fails to load), is reported once through `onError` and rethrown.
+   */
+  private async run<T extends PrintOptions>(
+    options: T | undefined,
+    job: (mergedOptions: T) => Promise<void>
+  ): Promise<void> {
+    const mergedOptions = mergeOptions(this.defaultOptions, options) as T
+    try {
+      if (!isPrintSupported()) {
+        throw createPrintError('PRINT_NOT_SUPPORTED')
+      }
+      await job(mergedOptions)
+    } catch (error) {
+      // Thrown non-objects only come from user callbacks, which printContent
+      // has already reported (they cannot be de-duplicated by identity)
+      if (typeof error === 'object' && error !== null) {
+        reportError(error, mergedOptions)
+      }
+      throw error
+    }
   }
 
   /**

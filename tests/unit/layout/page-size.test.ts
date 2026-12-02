@@ -7,6 +7,7 @@ import {
   buildPageCSS,
   getPagePixelDimensions,
 } from '../../../src/layout/page-size'
+import type { PageSize } from '../../../src/types'
 
 describe('page-size utilities', () => {
   describe('PAGE_SIZES', () => {
@@ -68,6 +69,16 @@ describe('page-size utilities', () => {
     it('should handle custom size', () => {
       const dims = getPageDimensions({ width: 200, height: 300 })
       expect(dims).toEqual({ width: '200mm', height: '300mm' })
+    })
+
+    it('falls back to A4 for an unknown size name', () => {
+      for (const name of ['a4', 'B5', 'toString']) {
+        const size = name as unknown as PageSize
+        expect(isPageSizeName(size)).toBe(false)
+        expect(getPageDimensions(size)).toEqual({ width: '210mm', height: '297mm' })
+        expect(getPagePixelDimensions(size)).toEqual({ width: 794, height: 1123 })
+        expect(buildPageCSS(size)).toContain('size: 210mm 297mm')
+      }
     })
   })
 

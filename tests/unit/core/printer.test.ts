@@ -247,4 +247,38 @@ describe('Printer', () => {
       }
     })
   })
+
+  describe('onError', () => {
+    it('reports failures raised before printing starts', async () => {
+      const printer = createPrinter()
+
+      const missing = vi.fn()
+      const error = await printer.print('#missing', { onError: missing }).catch((e: unknown) => e)
+      expect(error).toBeInstanceOf(PrintError)
+      expect(missing).toHaveBeenCalledTimes(1)
+      expect(missing).toHaveBeenCalledWith(error)
+
+      const emptyHTML = vi.fn()
+      await expect(printer.printHTML('  ', { onError: emptyHTML })).rejects.toThrow()
+      expect(emptyHTML).toHaveBeenCalledTimes(1)
+
+      const badTable = vi.fn()
+      await expect(printer.printTable({ headers: [], rows: [] }, { onError: badTable })).rejects.toThrow()
+      expect(badTable).toHaveBeenCalledTimes(1)
+    })
+
+    it('reports a failure inside the print frame only once', async () => {
+      document.body.innerHTML = '<div id="ok">x</div>'
+      const onError = vi.fn()
+      await expect(
+        createPrinter().print('#ok', {
+          onError,
+          onBeforePrint: () => {
+            throw new Error('boom')
+          },
+        })
+      ).rejects.toThrow('boom')
+      expect(onError).toHaveBeenCalledTimes(1)
+    })
+  })
 })
