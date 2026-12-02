@@ -4,6 +4,8 @@ import {
   mergeOptions,
   validateOptions,
   getOption,
+  resolvePDFScale,
+  DEFAULT_PDF_SCALE,
 } from '../../../src/core/config'
 
 describe('Config', () => {
@@ -198,6 +200,24 @@ describe('Config', () => {
       const options = { title: 'My Document' }
       const result = getOption(options, 'title', 'Default')
       expect(result).toBe('My Document')
+    })
+  })
+
+  describe('resolvePDFScale', () => {
+    it('keeps a positive finite scale and replaces anything else with the default', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      try {
+        expect(resolvePDFScale(undefined)).toBe(DEFAULT_PDF_SCALE)
+        expect(resolvePDFScale(3)).toBe(3)
+        expect(warn).not.toHaveBeenCalled()
+        for (const scale of [0, -2, Number.NaN, Infinity, '2' as unknown as number]) {
+          expect(resolvePDFScale(scale)).toBe(DEFAULT_PDF_SCALE)
+        }
+        expect(warn).toHaveBeenCalledTimes(5)
+        expect(warn).toHaveBeenCalledWith('Invalid scale: -2. Using default.')
+      } finally {
+        warn.mockRestore()
+      }
     })
   })
 })

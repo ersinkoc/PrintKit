@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Print preview and PDF export options were not validated.**
+  `createPrintPreview()` and the PDF exporter (`toBlob()`, `toBase64()`,
+  `toDataURL()`, `download()`, `downloadHTML()`) now warn about an invalid page
+  size, orientation or negative margin the same way the `Printer` methods do
+  (a custom size missing `width` or `height` uses A4).
+- **An invalid PDF `scale` broke the export.** A `scale` of `0`, a negative
+  number, `NaN`, `Infinity` or a non-number rendered empty page canvases (and
+  the export failed with "could not encode the page as JPEG"). It now falls
+  back to the default scale of 2 with a warning.
+
 ## [1.3.0] - 2026-12-02
 
 ### Fixed

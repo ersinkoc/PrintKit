@@ -10,7 +10,7 @@ import { buildPrintDocument, buildPrintHTML, printContent, reportError } from '.
 import { createPDFExporter } from './pdf-exporter'
 import { getPagePixelDimensions } from '../layout/page-size'
 import { getMarginsInPixels } from '../layout/margins'
-import { DEFAULT_OPTIONS } from './config'
+import { DEFAULT_OPTIONS, validateOptions } from './config'
 
 /**
  * Default modal options
@@ -102,6 +102,9 @@ class PrintPreviewImpl implements PrintPreview {
 
   constructor(target: PrintTarget, options?: PreviewOptions) {
     this.target = target
+    if (options) {
+      validateOptions(options)
+    }
     this.options = { ...DEFAULT_OPTIONS, ...options }
     this.modalOptions = withDefaults(DEFAULT_MODAL_OPTIONS, options?.modal)
     this.toolbarOptions = withDefaults(DEFAULT_TOOLBAR_OPTIONS, options?.toolbar)

@@ -112,6 +112,26 @@ export function validateOptions(options: PrintOptions): void {
 }
 
 /**
+ * Default render scale of PDF export
+ */
+export const DEFAULT_PDF_SCALE = 2
+
+/**
+ * Resolves the PDF render scale: a finite number above 0, otherwise the
+ * default (with a warning, like validateOptions)
+ */
+export function resolvePDFScale(scale: number | undefined): number {
+  if (scale === undefined) {
+    return DEFAULT_PDF_SCALE
+  }
+  if (typeof scale !== 'number' || !Number.isFinite(scale) || scale <= 0) {
+    console.warn(`Invalid scale: ${String(scale)}. Using default.`)
+    return DEFAULT_PDF_SCALE
+  }
+  return scale
+}
+
+/**
  * Gets a specific option with default fallback
  */
 export function getOption<K extends keyof PrintOptions>(

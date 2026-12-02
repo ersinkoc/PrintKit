@@ -7,6 +7,7 @@ import { isPDFSupported } from '../utils/detect'
 import { getPagePixelDimensions } from '../layout/page-size'
 import { getMarginsInPixels } from '../layout/margins'
 import { createPrintError } from '../errors'
+import { resolvePDFScale, validateOptions } from './config'
 
 /**
  * Encodes a text string for a PDF dictionary. ASCII text becomes a literal
@@ -210,6 +211,10 @@ class PDFExporterImpl implements PDFExporter {
     }
 
     const elements = resolveTargetOrThrow(target)
+    if (options) {
+      validateOptions(options)
+    }
+    const scale = resolvePDFScale(options?.scale)
 
     const onProgress = options?.onProgress
     onProgress?.(0)
@@ -230,7 +235,7 @@ class PDFExporterImpl implements PDFExporter {
         pageWidth: pageSize.width,
         pageHeight: pageSize.height,
         margins: getMarginsInPixels(options?.margin),
-        scale: options?.scale ?? 2,
+        scale,
         styles,
       },
       {

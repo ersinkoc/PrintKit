@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { createPrintPreview } from '../../../src/core/preview'
+import type { Orientation, PageSize } from '../../../src/types'
 
 describe('PrintPreview', () => {
   let container: HTMLDivElement
@@ -806,6 +807,32 @@ describe('PrintPreview', () => {
       expect(tab().defaultPrevented).toBe(true)
       expect(document.activeElement).toBe(dialog)
       preview.close()
+    })
+  })
+
+  describe('option validation', () => {
+    it('warns about invalid options like the Printer and previews A4', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      try {
+        createPrintPreview('#test-content', { pageSize: 'A5', orientation: 'landscape' })
+        expect(warn).not.toHaveBeenCalled()
+
+        const preview = createPrintPreview('#test-content', {
+          pageSize: { width: 100 } as unknown as PageSize,
+          orientation: 'sideways' as Orientation,
+          margin: -5,
+        })
+        expect(warn.mock.calls.map((call) => call[0])).toEqual([
+          'Custom page size must have width and height. Using default.',
+          'Invalid orientation: sideways. Using default.',
+          'Margin cannot be negative.',
+        ])
+        preview.open()
+        expect(document.querySelector<HTMLElement>('.printkit-page')?.style.width).toBe('794px')
+        preview.close()
+      } finally {
+        warn.mockRestore()
+      }
     })
   })
 })

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest'
 
 // jsdom cannot rasterize HTML, so page rendering is replaced by fake page
 // canvases. The PDF assembly around it is real.
@@ -7,6 +7,7 @@ vi.mock('../../../src/utils/snapshot', () => ({ renderDocumentPages }))
 
 import { createPDFExporter, createPDFDocument, encodePDFText } from '../../../src/core/pdf-exporter'
 import { PrintError } from '../../../src/errors'
+import type { Orientation, PageSize } from '../../../src/types'
 
 const FAKE_JPEG = '\xff\xd8\xff\xe0fake-jpeg-data\xff\xd9'
 
@@ -325,6 +326,50 @@ describe('PDFExporter', () => {
       const before = document.body.children.length
       await expect(createPDFExporter().downloadHTML('<p>x</p>', 'doc.pdf')).rejects.toThrow('boom')
       expect(document.body.children.length).toBe(before)
+    })
+  })
+
+  describe('option validation', () => {
+    let warn: MockInstance<typeof console.warn>
+
+    beforeEach(() => {
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    })
+
+    afterEach(() => {
+      warn.mockRestore()
+    })
+
+    const renderedLayout = () =>
+      (renderDocumentPages.mock.calls[0] as [unknown, { scale: number; pageWidth: number }])[1]
+
+    it('falls back to the default scale for an invalid one', async () => {
+      for (const scale of [0, -1, Number.NaN, Infinity]) {
+        renderDocumentPages.mockClear()
+        await createPDFExporter().toBlob(container, { scale })
+        expect(renderedLayout().scale).toBe(2)
+      }
+      expect(warn).toHaveBeenCalledWith('Invalid scale: 0. Using default.')
+      expect(warn).toHaveBeenCalledTimes(4)
+
+      renderDocumentPages.mockClear()
+      await createPDFExporter().toBlob(container, { scale: 1.5 })
+      expect(renderedLayout().scale).toBe(1.5)
+      expect(warn).toHaveBeenCalledTimes(4)
+    })
+
+    it('warns about page size, orientation and margin like the Printer', async () => {
+      await createPDFExporter().toBlob(container, {
+        pageSize: { width: 100 } as unknown as PageSize,
+        orientation: 'sideways' as Orientation,
+        margin: -5,
+      })
+      expect(warn.mock.calls.map((call) => call[0])).toEqual([
+        'Custom page size must have width and height. Using default.',
+        'Invalid orientation: sideways. Using default.',
+        'Margin cannot be negative.',
+      ])
+      expect(renderedLayout().pageWidth).toBe(794)
     })
   })
 })
