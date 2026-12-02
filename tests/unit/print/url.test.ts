@@ -283,5 +283,27 @@ describe('URL printing', () => {
 
       expect(mockIframe.src).toContain('/relative/path.html')
     })
+
+    it('rejects, reports and removes the iframe when the page never loads', async () => {
+      vi.useFakeTimers()
+      try {
+        // The page never fires load or error
+        vi.spyOn(document.body, 'appendChild').mockImplementation((node) => node)
+        const onError = vi.fn()
+        const result = printURLViaIframe('https://example.com/slow', { onError }, 5000).catch(
+          (error: unknown) => error
+        )
+        await vi.advanceTimersByTimeAsync(4999)
+        expect(mockIframe.remove).not.toHaveBeenCalled()
+        await vi.advanceTimersByTimeAsync(1)
+
+        expect(await result).toMatchObject({ name: 'PrintError', code: 'IFRAME_LOAD_FAILED' })
+        expect(onError).toHaveBeenCalledTimes(1)
+        expect(mockIframe.remove).toHaveBeenCalled()
+        expect(mockIframe.onload).toBeNull()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
   })
 })

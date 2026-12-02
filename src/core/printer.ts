@@ -99,6 +99,9 @@ class PrinterImpl implements Printer {
     options: T | undefined,
     job: (mergedOptions: T) => Promise<void>
   ): Promise<void> {
+    if (options) {
+      validateOptions(options)
+    }
     const mergedOptions = mergeOptions(this.defaultOptions, options) as T
     try {
       if (!isPrintSupported()) {

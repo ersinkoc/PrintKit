@@ -100,7 +100,8 @@ export function isSameOrigin(url: string): boolean {
  */
 export async function printURLViaIframe(
   url: string,
-  options: PrintOptions = {}
+  options: PrintOptions = {},
+  timeout = 30000
 ): Promise<void> {
   validateURL(url)
 
@@ -115,7 +116,20 @@ export async function printURLViaIframe(
       iframe.remove()
     }
 
+    // A page that never loads must not leave the promise pending
+    const timer = setTimeout(() => {
+      iframe.onload = null
+      iframe.onerror = null
+      cleanup()
+      const error = createPrintError('IFRAME_LOAD_FAILED', `Timed out loading URL: ${url}`)
+      if (options.onError) {
+        options.onError(error)
+      }
+      reject(error)
+    }, timeout)
+
     iframe.onload = async () => {
+      clearTimeout(timer)
       try {
         if (options.onBeforePrint) {
           await options.onBeforePrint()
@@ -148,6 +162,7 @@ export async function printURLViaIframe(
     }
 
     iframe.onerror = () => {
+      clearTimeout(timer)
       cleanup()
       const error = createPrintError('IFRAME_LOAD_FAILED', `Failed to load URL: ${url}`)
       if (options.onError) {

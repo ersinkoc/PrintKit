@@ -28,6 +28,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   calling `onError`. Every failure is now reported once through `onError`
   (including one set with `createPrinter()` / `setDefaultOptions()`), and the
   same error is still thrown.
+- **The print preview was not an accessible dialog.** It is now a
+  `role="dialog"` with `aria-modal="true"`, labelled by a visually hidden title
+  ("Print preview: <title>"). Opening it moves focus to its first control (or
+  the dialog), Tab / Shift+Tab stay inside it, Escape still closes it, and
+  closing it returns focus to the element that was focused before.
+- **Options passed to a single print call were not validated.** `print()`,
+  `printHTML()` and the other `Printer` methods now warn about an invalid page
+  size, orientation or negative margin the same way `createPrinter()` does. A
+  custom `pageSize` missing `width` or `height` now falls back to A4 (with the
+  warning) instead of printing a `0mm` side.
+- **`printURLViaIframe()` could hang forever.** A page that never loads now
+  rejects after 30 seconds (optional third argument) with an
+  `IFRAME_LOAD_FAILED` error, calls `onError` and removes the iframe.
+- **PDF download could be cancelled by revoking the file URL too early.**
+  `download()` now revokes the object URL after the click has been handled
+  instead of right after `click()`.
 
 ## [1.2.0] - 2026-12-02
 

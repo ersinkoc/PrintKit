@@ -715,4 +715,97 @@ describe('PrintPreview', () => {
       preview.destroy()
     })
   })
+
+  describe('accessibility', () => {
+    const tab = (shiftKey = false) => {
+      const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true })
+      ;(document.activeElement ?? document.body).dispatchEvent(event)
+      return event
+    }
+
+    it('is a labelled modal dialog that traps focus and restores it on close', () => {
+      const opener = document.createElement('button')
+      document.body.appendChild(opener)
+      opener.focus()
+
+      const preview = createPrintPreview('#test-content', { title: 'Invoice' })
+      preview.open()
+      const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
+      expect(dialog.getAttribute('aria-modal')).toBe('true')
+      expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe(
+        'Print preview: Invoice'
+      )
+      const untitled = createPrintPreview('#test-content', { title: '' })
+      untitled.open()
+      const untitledDialog = document.querySelectorAll<HTMLElement>('[role="dialog"]')[1]!
+      expect(document.getElementById(untitledDialog.getAttribute('aria-labelledby')!)?.textContent).toBe(
+        'Print preview'
+      )
+      untitled.close()
+
+      const buttons = Array.from(dialog.querySelectorAll('button'))
+      expect(document.activeElement).toBe(buttons[0])
+      expect(tab(true).defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(buttons[buttons.length - 1])
+      expect(tab().defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(buttons[0])
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      expect(preview.isOpen()).toBe(false)
+      expect(document.activeElement).toBe(opener)
+      opener.remove()
+    })
+
+    it('leaves Tab inside the dialog to the browser and pulls stray focus back', () => {
+      container.innerHTML = '<input id="field">'
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      const preview = createPrintPreview('#test-content')
+      preview.open()
+      const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
+      const buttons = Array.from(dialog.querySelectorAll('button'))
+
+      buttons[1]!.focus()
+      expect(tab().defaultPrevented).toBe(false)
+      expect(tab(true).defaultPrevented).toBe(false)
+
+      dialog.focus()
+      expect(tab(true).defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(dialog.querySelector('input'))
+
+      const outside = document.createElement('button')
+      document.body.appendChild(outside)
+      outside.focus()
+      expect(tab().defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(buttons[0])
+      outside.focus()
+      expect(tab(true).defaultPrevented).toBe(true)
+
+      // Nothing was focused before opening and the opener is gone: no restore
+      outside.remove()
+      preview.close()
+      expect(document.activeElement).toBe(document.body)
+    })
+
+    it('does not restore focus to an element removed while the preview was open', () => {
+      const opener = document.createElement('button')
+      document.body.appendChild(opener)
+      opener.focus()
+      const preview = createPrintPreview('#test-content')
+      preview.open()
+      opener.remove()
+      preview.close()
+      expect(document.activeElement).not.toBe(opener)
+    })
+
+    it('keeps focus on the dialog when it has nothing to tab to', () => {
+      container.innerHTML = '<p>text</p>'
+      const preview = createPrintPreview('#test-content', { modal: { showToolbar: false } })
+      preview.open()
+      const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
+      expect(document.activeElement).toBe(dialog)
+      expect(tab().defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(dialog)
+      preview.close()
+    })
+  })
 })

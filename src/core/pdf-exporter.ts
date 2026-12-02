@@ -309,9 +309,10 @@ class PDFExporterImpl implements PDFExporter {
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    
-    // Clean up
-    URL.revokeObjectURL(url)
+
+    // Revoke once the click has been handled: revoking right away can cancel
+    // the download in some browsers
+    setTimeout(() => URL.revokeObjectURL(url), 0)
   }
 
   /**

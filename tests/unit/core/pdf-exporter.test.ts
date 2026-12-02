@@ -288,7 +288,10 @@ describe('PDFExporter', () => {
         await createPDFExporter().download(container, 'test.pdf')
         expect(clicks).toEqual([{ href: expect.any(String), download: 'test.pdf' }])
         expect(document.querySelectorAll('a').length).toBe(0)
-        expect(revoke).toHaveBeenCalled()
+        // Revoked after the click has been handled, not synchronously
+        expect(revoke).not.toHaveBeenCalled()
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        expect(revoke).toHaveBeenCalledWith(clicks[0]?.href)
       } finally {
         revoke.mockRestore()
       }

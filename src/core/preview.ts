@@ -62,6 +62,24 @@ const MAX_ZOOM = 200
 const ZOOM_STEP = 25
 
 /**
+ * Candidate tab stops inside the preview dialog
+ */
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',')
+
+let previewCount = 0
+
+function getFocusables(dialog: HTMLElement): HTMLElement[] {
+  return Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+}
+
+/**
  * PrintPreview implementation
  */
 class PrintPreviewImpl implements PrintPreview {
@@ -71,7 +89,10 @@ class PrintPreviewImpl implements PrintPreview {
   private toolbarOptions: Defined<ToolbarOptions>
 
   private modal: HTMLDivElement | null = null
+  private dialog: HTMLDivElement | null = null
   private contentContainer: HTMLDivElement | null = null
+  /** Element focused before the preview opened, focused again on close */
+  private returnFocus: HTMLElement | null = null
   private currentPage = 1
   private totalPages = 1
   private zoomLevel = 100
@@ -95,11 +116,17 @@ class PrintPreviewImpl implements PrintPreview {
   open(): void {
     if (this.isModalOpen) return
 
-    this.createModal()
+    const active = document.activeElement
+    this.returnFocus = active instanceof HTMLElement && active !== document.body ? active : null
+
+    const dialog = this.createModal()
     this.renderContent()
     this.calculatePages()
     this.attachEventListeners()
     this.isModalOpen = true
+
+    // Move focus into the dialog
+    ;(getFocusables(dialog)[0] ?? dialog).focus({ preventScroll: true })
   }
 
   /**
@@ -111,6 +138,12 @@ class PrintPreviewImpl implements PrintPreview {
     this.removeEventListeners()
     this.destroyModal()
     this.isModalOpen = false
+
+    const returnFocus = this.returnFocus
+    this.returnFocus = null
+    if (returnFocus?.isConnected) {
+      returnFocus.focus({ preventScroll: true })
+    }
 
     if (this.options.onClose) {
       this.options.onClose()
@@ -257,7 +290,7 @@ class PrintPreviewImpl implements PrintPreview {
 
   // Private methods
 
-  private createModal(): void {
+  private createModal(): HTMLDivElement {
     // Create backdrop
     this.modal = document.createElement('div')
     this.modal.className = `printkit-preview-modal ${this.modalOptions.className}`.trim()
@@ -276,9 +309,15 @@ class PrintPreviewImpl implements PrintPreview {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     `
 
-    // Create container
+    // Create container: the dialog itself
     const container = document.createElement('div')
     container.className = 'printkit-preview-container'
+    const titleId = `printkit-preview-title-${++previewCount}`
+    container.setAttribute('role', 'dialog')
+    container.setAttribute('aria-modal', 'true')
+    container.setAttribute('aria-labelledby', titleId)
+    container.tabIndex = -1
+    this.dialog = container
     container.style.cssText = `
       width: ${typeof this.modalOptions.width === 'number' ? `${this.modalOptions.width}px` : this.modalOptions.width};
       height: ${typeof this.modalOptions.height === 'number' ? `${this.modalOptions.height}px` : this.modalOptions.height};
@@ -289,6 +328,14 @@ class PrintPreviewImpl implements PrintPreview {
       overflow: hidden;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
     `
+
+    // Dialog title (visually hidden: the toolbar is the visible header)
+    const title = document.createElement('h2')
+    title.id = titleId
+    title.textContent = this.options.title ? `Print preview: ${this.options.title}` : 'Print preview'
+    title.style.cssText =
+      'position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;'
+    container.appendChild(title)
 
     // Add toolbar
     if (this.modalOptions.showToolbar) {
@@ -311,6 +358,7 @@ class PrintPreviewImpl implements PrintPreview {
 
     this.modal.appendChild(container)
     document.body.appendChild(this.modal)
+    return container
   }
 
   private createToolbar(): HTMLDivElement {
@@ -521,11 +569,16 @@ class PrintPreviewImpl implements PrintPreview {
   }
 
   private handleKeydown(e: KeyboardEvent): void {
-    if (!this.isModalOpen) return
+    // The dialog exists exactly while the preview is open
+    const dialog = this.dialog
+    if (!dialog) return
 
     switch (e.key) {
       case 'Escape':
         this.close()
+        break
+      case 'Tab':
+        this.trapTab(e, dialog)
         break
       case 'ArrowLeft':
         this.prevPage()
@@ -549,11 +602,37 @@ class PrintPreviewImpl implements PrintPreview {
     }
   }
 
+  /**
+   * Keeps Tab / Shift+Tab inside the dialog
+   */
+  private trapTab(e: KeyboardEvent, dialog: HTMLElement): void {
+    const focusables = getFocusables(dialog)
+    const first = focusables[0]
+    const last = focusables[focusables.length - 1]
+    if (!first || !last) {
+      e.preventDefault()
+      dialog.focus()
+      return
+    }
+    const active = document.activeElement
+    const outside = !dialog.contains(active)
+    if (e.shiftKey) {
+      if (active === first || active === dialog || outside) {
+        e.preventDefault()
+        last.focus()
+      }
+    } else if (active === last || outside) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
+
   private destroyModal(): void {
     if (this.modal) {
       this.modal.remove()
       this.modal = null
     }
+    this.dialog = null
     this.contentContainer = null
     this.currentPage = 1
   }

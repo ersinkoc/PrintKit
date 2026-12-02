@@ -90,8 +90,8 @@ export function validateOptions(options: PrintOptions): void {
         console.warn(`Invalid page size: ${options.pageSize}. Using default.`)
       }
     } else if (typeof options.pageSize === 'object') {
-      if (options.pageSize.width === undefined || options.pageSize.height === undefined) {
-        console.warn('Custom page size must have width and height.')
+      if (options.pageSize.width == null || options.pageSize.height == null) {
+        console.warn('Custom page size must have width and height. Using default.')
       }
     }
   }

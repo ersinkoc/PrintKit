@@ -49,8 +49,9 @@ export function getPageDimensions(
 
   if (isPageSizeName(size)) {
     dimensions = { ...PAGE_SIZES[size] }
-  } else if (typeof size === 'string') {
-    // Unknown name (e.g. 'a4', 'B5'): use the default size, as validateOptions warns
+  } else if (typeof size === 'string' || size.width == null || size.height == null) {
+    // Unknown name (e.g. 'a4', 'B5') or a custom size missing a side: use the
+    // default size, as validateOptions warns
     dimensions = { ...PAGE_SIZES.A4 }
   } else {
     dimensions = {

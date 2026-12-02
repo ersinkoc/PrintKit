@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createPrinter, getDefaultPrinter } from '../../../src/core/printer'
 import { PrintError } from '../../../src/errors'
+import type { PageSize } from '../../../src/types'
 
 describe('Printer', () => {
   beforeEach(() => {
@@ -279,6 +280,22 @@ describe('Printer', () => {
         })
       ).rejects.toThrow('boom')
       expect(onError).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('per-call options', () => {
+    it('validates the options of each call', async () => {
+      document.body.innerHTML = '<div id="ok">x</div>'
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      try {
+        const printer = createPrinter()
+        await printer.print('#ok', { pageSize: 'Letter' })
+        expect(warn).not.toHaveBeenCalled()
+        await printer.print('#ok', { pageSize: { width: 100 } as unknown as PageSize })
+        expect(warn).toHaveBeenCalledWith('Custom page size must have width and height. Using default.')
+      } finally {
+        warn.mockRestore()
+      }
     })
   })
 })
