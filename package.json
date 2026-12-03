@@ -1,6 +1,6 @@
 {
   "name": "@oxog/printkit",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "Zero-dependency print management toolkit with preview modal and PDF export capabilities",
   "author": "Ersin KOC",
   "license": "MIT",
