@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Header/footer templates: a title containing `$&`, `$'`, `` $` `` or `$$` is now
+  inserted for `{title}` as written. It was read as a `String.replace` pattern, so
+  `title: 'Price $& total'` printed `Price {title}amp; total`.
+
 ## [1.3.3] - 2026-12-02
 
 ### Documentation

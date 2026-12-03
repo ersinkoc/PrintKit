@@ -22,12 +22,13 @@ export function createPageInfo(
  * Replaces placeholders in a template string
  */
 export function replacePlaceholders(template: string, info: PageInfo): string {
+  // Function replacers: a `$&` or `$'` in the title is text, not a replacement pattern
   return template
     .replace(/\{page\}/gi, String(info.pageNumber))
     .replace(/\{pages\}/gi, String(info.totalPages))
-    .replace(/\{title\}/gi, info.title)
-    .replace(/\{date\}/gi, info.date.toLocaleDateString())
-    .replace(/\{time\}/gi, info.date.toLocaleTimeString())
+    .replace(/\{title\}/gi, () => info.title)
+    .replace(/\{date\}/gi, () => info.date.toLocaleDateString())
+    .replace(/\{time\}/gi, () => info.date.toLocaleTimeString())
 }
 
 /**

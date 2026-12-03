@@ -44,6 +44,15 @@ describe('header-footer utilities', () => {
       const result = replacePlaceholders('{title} - Page {page} of {pages}', info)
       expect(result).toBe('Report - Page 3 of 5')
     })
+
+    it('keeps $ sequences in the title as text', () => {
+      const info = createPageInfo(1, 1, "Q1 $& $' $` $$")
+      expect(replacePlaceholders('[{title}]', info)).toBe("[Q1 $& $' $` $$]")
+      // the escaped title ('$&amp;') is not read as a replacement pattern either
+      expect(renderHeaderFooter('<b>{title}</b>', createPageInfo(1, 1, 'Price $& total'))).toBe(
+        '<b>Price $&amp; total</b>'
+      )
+    })
   })
 
   describe('renderHeaderFooter', () => {
