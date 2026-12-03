@@ -70,6 +70,7 @@ afterEach(() => {
   document.createElement = setupCreateElement
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 /** The documents printed so far, one HTML string each. */
@@ -155,6 +156,10 @@ describe('README examples', () => {
 
   it('Quick Start: PDF Export', async () => {
     mount('<div id="content"><p>Report body</p></div>')
+    // Each export stamps /CreationDate with the current second: hold the clock still so the
+    // separately generated Base64 and Data URL are the same document
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-01-15T10:00:00Z'))
     const downloads = catchDownloads()
     const logs: unknown[] = []
     vi.spyOn(console, 'log').mockImplementation((value: unknown) => {
