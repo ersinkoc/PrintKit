@@ -16,7 +16,7 @@ import { buildCopiedStylesHTML } from '../styles/copy'
 import { getAllDefaultStyles } from '../styles/default'
 import { escapeHTML } from '../utils/escape'
 import type { PrintTarget } from '../types'
-import { wrapError } from '../errors'
+import { reportCallbackError, wrapError } from '../errors'
 
 const reportedErrors = new WeakSet<object>()
 
@@ -31,7 +31,19 @@ export function reportError(error: unknown, options: PrintOptions): void {
     return
   }
   if (key) reportedErrors.add(key)
-  options.onError(wrapError(error))
+  try {
+    options.onError(wrapError(error))
+  } catch (handlerError) {
+    // Not back into onError, and not instead of the failure being reported
+    reportCallbackError('onError', handlerError)
+  }
+}
+
+/**
+ * Whether `error` has been handed to an `onError` callback already
+ */
+export function isReportedError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && reportedErrors.has(error)
 }
 
 /**

@@ -319,6 +319,11 @@ interface PDFOptions extends PrintOptions {
 }
 ```
 
+Errors thrown by your callbacks reject the call that ran them (on a print, a throwing `onBeforePrint` or
+`onAfterPrint` is also passed to `onError`); an `onError` that throws is logged instead of replacing the failure.
+Where nobody can catch them (`PrintButton` callbacks, the preview toolbar and Escape key, `queue.on()` listeners)
+they are logged with `console.error` under a `[PrintKit]` prefix.
+
 ## Security
 
 The print document is rendered in a hidden same-origin iframe, so anything that

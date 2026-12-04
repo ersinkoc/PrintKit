@@ -2,7 +2,7 @@ import type React from 'react'
 import type { ReactNode, ButtonHTMLAttributes, RefObject } from 'react'
 import type { PrintOptions, PrintTarget } from '../../../types'
 import { usePrint } from '../hooks/usePrint'
-import { PrintError } from '../../../errors'
+import { PrintError, reportCallbackError } from '../../../errors'
 
 /**
  * Render prop for PrintButton
@@ -72,9 +72,19 @@ export function PrintButton({
 }: PrintButtonProps): React.JSX.Element {
   const { print, isPrinting, error } = usePrint(options)
 
+  // A click: nobody can catch an error of these callbacks, so it is reported
+  // (and does not stop the print, or turn a finished print into a failure)
+  const call = (label: string, callback: () => void): void => {
+    try {
+      callback()
+    } catch (error) {
+      reportCallbackError(label, error)
+    }
+  }
+
   const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
     // Call original onClick if provided
-    onClick?.(e)
+    if (onClick) call('onClick', () => onClick(e))
 
     // Determine target
     const printTarget = targetRef?.current ?? target
@@ -84,15 +94,15 @@ export function PrintButton({
       return
     }
 
+    if (onPrintStart) call('onPrintStart', onPrintStart)
     try {
-      onPrintStart?.()
       await print(printTarget)
-      onPrintComplete?.()
     } catch (err) {
-      if (err instanceof PrintError) {
-        onPrintError?.(err)
-      }
+      // print() rejects with a PrintError, already reported to options.onError
+      if (err instanceof PrintError && onPrintError) call('onPrintError', () => onPrintError(err))
+      return
     }
+    if (onPrintComplete) call('onPrintComplete', onPrintComplete)
   }
 
   // Use render prop if provided

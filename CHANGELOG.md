@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- An `onError` callback that threw was called a second time with its own error, and the print rejected with that
+  error instead of the print failure. The handler's error is now logged (`[PrintKit] Error in onError:`) and the
+  print rejects with the original failure.
+- `PrintButton`: a throwing `onClick` or `onPrintError` became an unhandled promise rejection, a throwing
+  `onPrintStart` cancelled the print without a trace, and an error thrown by `onPrintComplete` was dropped silently.
+  These errors are now logged with the `[PrintKit]` prefix; the print still runs, and a finished print is not
+  reported as a failure.
+- `PrintQueue`: errors of `queue.on()` listeners were logged without the package name, and an async listener that
+  rejected became an unhandled rejection. Both are now logged with the `[PrintKit]` prefix.
+- Print preview: the toolbar's Print and Download buttons dropped a throwing `onPrint` / `onDownload`, and any
+  failure when no `onError` was set, without a trace; closing with Escape or the Close button let a throwing
+  `onClose` escape as an uncaught exception. These are now logged with the `[PrintKit]` prefix (failures `onError`
+  already received are not logged again). `destroy()` finishes its cleanup when `onClose` throws.
+
 ## [1.3.5] - 2026-12-04
 
 ### Fixed

@@ -6,11 +6,25 @@ import type {
   ToolbarOptions,
 } from '../types'
 import { resolveTargetOrThrow, getElementsHTML, cloneElement } from '../utils/dom'
-import { buildPrintDocument, buildPrintHTML, printContent, reportError } from '../print/element'
+import {
+  buildPrintDocument,
+  buildPrintHTML,
+  printContent,
+  reportError,
+  isReportedError,
+} from '../print/element'
 import { createPDFExporter } from './pdf-exporter'
 import { getPagePixelDimensions } from '../layout/page-size'
 import { getMarginsInPixels } from '../layout/margins'
 import { DEFAULT_OPTIONS, validateOptions } from './config'
+import { reportCallbackError } from '../errors'
+
+/**
+ * Logs a toolbar failure that options.onError has not received
+ */
+function reportUnseen(label: string, error: unknown): void {
+  if (!isReportedError(error)) reportCallbackError(label, error)
+}
 
 /**
  * Default modal options
@@ -310,8 +324,22 @@ class PrintPreviewImpl implements PrintPreview {
    * Cleans up resources
    */
   destroy(): void {
-    this.close()
-    this.target = null as unknown as PrintTarget
+    try {
+      this.close()
+    } finally {
+      this.target = null as unknown as PrintTarget
+    }
+  }
+
+  /**
+   * Closes from a key or a click: nobody can catch an error of onClose
+   */
+  private closeFromEvent(): void {
+    try {
+      this.close()
+    } catch (error) {
+      reportCallbackError('onClose', error)
+    }
   }
 
   // Private methods
@@ -443,20 +471,25 @@ class PrintPreviewImpl implements PrintPreview {
     // Action buttons
     if (this.toolbarOptions.print) {
       // Failures are reported through options.onError; the toolbar must not
-      // leave an unhandled promise rejection behind.
-      const printBtn = this.createButton('Print', () => this.print().catch(() => undefined), true)
+      // leave an unhandled promise rejection behind, nor drop what onError has
+      // not seen (no onError set, a throwing onPrint / onDownload)
+      const printBtn = this.createButton(
+        'Print',
+        () => this.print().catch((error: unknown) => reportUnseen('preview print', error)),
+        true
+      )
       rightGroup.appendChild(printBtn)
     }
 
     if (this.toolbarOptions.download) {
       const downloadBtn = this.createButton('Download', () =>
-        this.download().catch(() => undefined)
+        this.download().catch((error: unknown) => reportUnseen('preview download', error))
       )
       rightGroup.appendChild(downloadBtn)
     }
 
     if (this.toolbarOptions.close) {
-      const closeBtn = this.createButton('Close', () => this.close())
+      const closeBtn = this.createButton('Close', () => this.closeFromEvent())
       closeBtn.style.marginLeft = '8px'
       rightGroup.appendChild(closeBtn)
     }
@@ -599,7 +632,7 @@ class PrintPreviewImpl implements PrintPreview {
 
     switch (e.key) {
       case 'Escape':
-        this.close()
+        this.closeFromEvent()
         break
       case 'Tab':
         this.trapTab(e, dialog)

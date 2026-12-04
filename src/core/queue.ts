@@ -7,6 +7,7 @@ import type {
   QueueEventHandler,
 } from '../types'
 import { createPrinter } from './printer'
+import { reportCallbackError } from '../errors'
 import type { Printer } from '../types'
 
 /**
@@ -38,9 +39,15 @@ class EventEmitter<E extends string> {
   emit<T extends E>(event: T, ...args: unknown[]): void {
     this.listeners.get(event)?.forEach((handler) => {
       try {
-        handler(...args)
+        const result: unknown = handler(...args)
+        // An async listener's rejection is reported like a throw
+        if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
+          Promise.resolve(result as PromiseLike<unknown>).then(undefined, (error: unknown) => {
+            reportCallbackError(`event handler for ${event}`, error)
+          })
+        }
       } catch (error) {
-        console.error(`Error in event handler for ${event}:`, error)
+        reportCallbackError(`event handler for ${event}`, error)
       }
     })
   }

@@ -71,3 +71,12 @@ export function wrapError(error: unknown, target?: PrintTarget): PrintError {
 
   return new PrintError('UNKNOWN', String(error), target)
 }
+
+/**
+ * Reports an error thrown by a user callback that no caller can catch (a
+ * click, an event listener, an onError handler that throws itself).
+ * @internal
+ */
+export function reportCallbackError(label: string, error: unknown): void {
+  console.error(`[PrintKit] Error in ${label}:`, error)
+}
