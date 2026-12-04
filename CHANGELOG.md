@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.5] - 2026-12-04
+
 ### Fixed
 
 - `waitForImages(element, Infinity)` (or any timeout above 2^31-1 ms) now waits
