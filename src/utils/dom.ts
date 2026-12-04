@@ -237,12 +237,15 @@ export function removeFromBody(element: HTMLElement): void {
   }
 }
 
+const MAX_TIMER_DELAY = 2147483647
+
 /**
  * Waits for the images in an element to finish loading (or fail).
  *
  * Images with `loading="lazy"` that have not started loading are not waited
  * for (they may never load while off-screen); the print copy loads them
- * eagerly instead. The wait never exceeds `timeout` milliseconds.
+ * eagerly instead. The wait never exceeds `timeout` milliseconds; `Infinity`
+ * (or any value above the timer maximum of 2^31-1 ms) waits without a cap.
  * Existing `onload`/`onerror` handlers on the page's images are left intact.
  */
 export function waitForImages(element: HTMLElement, timeout = 10000): Promise<void> {
@@ -263,7 +266,9 @@ export function waitForImages(element: HTMLElement, timeout = 10000): Promise<vo
       cleanups.forEach((cleanup) => cleanup())
       resolve()
     }
-    const timer = setTimeout(finish, timeout)
+    // Timers clamp delays above 2^31-1 ms (and Infinity) to ~1 ms; treat those
+    // as "no cap" instead of resolving at once.
+    const timer = timeout <= MAX_TIMER_DELAY ? setTimeout(finish, timeout) : undefined
 
     for (const img of pending) {
       const done = () => {

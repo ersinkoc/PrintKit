@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `waitForImages(element, Infinity)` (or any timeout above 2^31-1 ms) now waits
+  for the images without a cap. Timers clamp such delays to about 1 ms, so it
+  resolved at once, before any image had loaded.
+
 ## [1.3.4] - 2026-12-03
 
 ### Fixed

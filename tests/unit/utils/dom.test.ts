@@ -239,6 +239,27 @@ describe('DOM utilities', () => {
 
       await expect(waitForImages(div)).resolves.toBeUndefined()
     })
+
+    it('treats an Infinity or over-max timeout as no cap', async () => {
+      for (const timeout of [Infinity, 2 ** 31]) {
+        const div = document.createElement('div')
+        const img = document.createElement('img')
+        Object.defineProperty(img, 'complete', { value: false, writable: true })
+        div.appendChild(img)
+
+        let settled = false
+        const promise = waitForImages(div, timeout).then(() => {
+          settled = true
+        })
+        // Timers clamp these delays to ~1 ms; a 20 ms timer fires after that.
+        await new Promise((resolve) => setTimeout(resolve, 20))
+        expect(settled).toBe(false)
+
+        img.dispatchEvent(new Event('load'))
+        await promise
+        expect(settled).toBe(true)
+      }
+    })
   })
 
   describe('resolveTargetOrThrow', () => {
